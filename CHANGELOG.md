@@ -2,6 +2,10 @@
 this_file: CHANGELOG.md
 ---
 
+## Unreleased
+
+- Site now uses the fly-january 0.1.1 theme (chrome: fontlab).
+
 ## 2026-11-17 — Relay refuses FontLab as its Python; installer stub 1.0.15 (Issue 259 follow-ups)
 
 - `fontlab_remopy.mcp` refuses to start its relay when `sys.executable` is FontLab

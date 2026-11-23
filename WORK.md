@@ -2,6 +2,18 @@
 this_file: WORK.md
 ---
 
+## 2026-11-24 — Remopy documentation theme
+
+The strict ProperDocs build uses fly-january 0.1.1 with the FontLab footer
+and a menu labelled Remopy. Two local builds produced the same 53 files. All
+37 documentation tests passed, including English search, asset hashes and
+notice checks. Browser rendering is pending with the orchestrator.
+
+The runtime suite passed 240 tests each on MCP 2.3.0, 1.30.0 and 1.26.0,
+with one existing bridge deprecation warning per run. The first run used a
+newer sibling installer and failed its template comparison. All three passing
+runs used the released Instamix 1.0.15 template specified by this checkout.
+
 ## 2026-11-17 — Guarded common installer source qualification
 
 The installer validates the requested FontLab data context before reusing an

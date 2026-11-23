@@ -102,11 +102,10 @@ PATH="$PWD/.docs-venv/bin:$PATH" sh src_docs/build.sh
 PATH="$PWD/.docs-venv/bin:$PATH" python -m unittest discover -s tests_docs -v
 ```
 
-Run the build before checking generated output. Do not use an unrelated global
-MaterialX installation: the reviewed browser assets and search configuration
-require `mkdocs-materialx==10.1.8`. MaterialX 10.2 changes those assets and the
-search plugin configuration; updating the lock requires a separate asset and
-licence review, not relaxed assertions. PySide6 is not FontLab's native
+Run the build before checking generated output. The site uses fly-january 0.1.1
+for the FontLab menu and footer. The asset and English search checks depend on
+MaterialX 10.1.8. Review the generated assets and their licences when updating
+the lock. PySide6 is not FontLab's native
 PythonQt environment; native checks use pythonqtside in FontLab.
 
 ## API reference

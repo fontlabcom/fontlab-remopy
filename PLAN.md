@@ -67,7 +67,7 @@ Use the detailed open tasks in [TODO.md](TODO.md) as the acceptance checklist. C
 
 ## Documentation delivery gates
 
-Obtain independent review of the complete source and generated site, preserve
+Obtain independent review of the fly-january site source and generated pages, preserve
 current source bytes, then qualify exact-SHA main Actions through the ordinary
 reviewed delivery process. Exercise changed-output bot-child and code-only live
 triggers separately. Private Pages publication remains owner-held.
