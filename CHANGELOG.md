@@ -6,6 +6,86 @@ this_file: CHANGELOG.md
 
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab).
 
+## 2.0.13 — Public script-first MCP setup
+
+- Open FontLab with the public `setup_mcp()` `.vfpy` before any MCP probe:
+  enable MCP and set `generalHideWarningDialogs = True`. `ensure_ready()` and
+  the fontlab-cli remote routes use this operation directly; remove the redundant
+  separate launch/initial-probe branch. Document explicit public setup usage.
+- The controller's once-only native macro has nonce-matched success and True
+  preference readback. All three SDK suites pass 257 tests; strict docs generation
+  and 37 docs tests pass. A separate native bridge eval failure does not negate
+  the verified preference script. The actual CLI path confirms nonce-matched
+  native setup completion before a separate catalogue timeout; True preference
+  readback comes from the direct macro receipt. No successful native tools
+  response is claimed.
+- Published Remopy 2.0.13 to GitHub and PyPI from
+  `b58645763e7d24b0e20a7f5e1bf7c8410e760b73`; release run 44429937102 and
+  exact-source docs run 44429882914 passed. The paired fontlab, fontgate and
+  fontpr 1.0.3 release from `241fa3d3220bd0c459e06f616ef307a08175333b` passed
+  publication run 44430211255.
+
+## 2026-11-19 — Issue 274 provider/consumer publication verified
+
+- Published [Remopy 2.0.12](https://github.com/fontlabcom/fontlab-remopy/releases/tag/v2.0.12)
+  to GitHub and PyPI from runtime source `2ed7cd298b488c013a27c3761d9550c795379dfd`;
+  release run 44418837873 succeeded. The paired Fontlab/fontlab-pypi packages
+  fontlab, fontgate and fontpr 1.0.2 published from
+  `3cb604419516ab068a92ebbf938a614e43f126b3`; release run 44419239311 and all
+  six consumer OS/Python CI combinations passed.
+- Corrected the initial 11-versus-12 API-row documentation failure in docs-only
+  successor `18008026b4d34f2a2815bb097567eb7b017a1420`. Its ordinary hook passed
+  260 tests (28.93 seconds); controller strict generation and 37 docs tests passed
+  (7.034 seconds). Exact-successor docs run 44419786100 succeeded and its remote
+  main identity was verified. The v2.0.12 runtime tag is unchanged.
+- Independently verified ordinary clean PyPI resolver closure selecting Remopy
+  2.0.12, all eight published wheel/sdist hashes across PyPI and GitHub, installed
+  byte identity and the four released CLI routes through actual SDK transport.
+  Exactly one setup submission occurred and no user operation was replayed.
+- Native/owner installation was not performed. The build 9813 bridge crash and
+  unavailable prescribed native runner prevent native admission; macOS cold
+  start/modal behavior and native Windows execution remain open.
+
+## 2026-11-19 — Issue 274 documentation API contract
+
+- Require exactly 12 API rows, explicitly including `ensure_ready`, while retaining
+  the checks for every rendered row and existing session/error/timeout terms.
+- Add the missing site API row and align the two affected pages with native
+  Windows launch, bounded readiness and actual setup preferences/limits.
+- Reproduce the missing rendered-row failure, then pass strict clean generation
+  and all 37 docs tests (7.125 seconds) using uv 0.13.7, Python 3.13.18 and the
+  exact hash-locked requirements. Runtime code and release tags are unchanged;
+  ordinary integration, remote CI and native outcomes remain separate.
+
+## 2026-11-19 — Issue 274 startup readiness source checks
+
+- Added synchronous `ensure_ready` using the existing portal, nonce setup and
+  authenticated catalogue APIs. Launch/setup/discovery share one finite deadline;
+  only read-only readiness probes retry, and setup runs at most once.
+- Added native Windows launch/file submission and installed bridge discovery;
+  preserved argument boundaries and request-only submission results.
+- Setup enables MCP and persists warning-dialog suppression when needed. UTF-8
+  macro files support Windows usernames outside the system code page. Existing
+  reachable hosts avoid setup; permanent authentication/protocol errors propagate.
+- The unchanged controller quality gate passed 260 tests without skips in
+  36.11 seconds; all six changed modules have at least 95% coverage. SDK 1.30.0
+  and 1.26.0 suites each passed 260 tests without skips in 17.08/17.09 seconds.
+  Each run retains one existing deprecation warning. App's consumer check is
+  AST-only through a task-owned sibling link.
+- Independent source review, installed-wheel SDK fixture verification and the
+  AI-slop pass are clean. Task-owned graph analysis completed with its unresolved
+  receiver, untraced-entry and file-cap limits retained. Ordinary main/artifact
+  delivery, native launch, first-start dialogs, Windows execution and the build
+  9813 bridge crash remain separate acceptance checks.
+
+## 2026-11-18 — Issue 271 installer source alignment
+
+The generated installer matches the reviewed Instamix 1.0.18 template: it requires
+conflict preflight support, selects compatible local wheels and reports completed
+work before an installation failure. Exact reviewed-template byte parity and import-sentinel/wheel-order smoke checks pass. Existing focused installer tests pass (exit 0, 0.62 seconds).
+Consumer integration, released archives and native execution remain separate checks.
+
+
 ## 2026-11-17 — Relay refuses FontLab as its Python; installer stub 1.0.15 (Issue 259 follow-ups)
 
 - `fontlab_remopy.mcp` refuses to start its relay when `sys.executable` is FontLab

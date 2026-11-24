@@ -15,6 +15,130 @@ with one existing bridge deprecation warning per run. The first run used a
 newer sibling installer and failed its template comparison. All three passing
 runs used the released Instamix 1.0.15 template specified by this checkout.
 
+## 2026-11-19 — Public script-first MCP setup
+
+`ensure_ready()` now validates the selected bridge and directly calls the public
+`setup_mcp()` operation. Its `.vfpy` file opens FontLab, enables MCP and hides
+warning dialogs before any MCP probe. The separate launch/initial-probe branch
+is removed. Existing fontlab-cli tools/eval/run/call hooks use this path; user
+operations are not replayed. README/site show explicit public setup usage.
+
+The controller submitted the True-preference macro once through existing Remopy
+file submission; its nonce-matched native marker confirms success and
+`generalHideWarningDialogs = True`. This proves the preference script itself;
+the independently failing native bridge eval is a separate connection outcome.
+
+All three SDK suites pass 257 tests without skips (20.29/17.60/17.59 seconds),
+with one existing deprecation warning each. The three removed parameter cases
+covered the deleted conditional initial-probe branch. Tests assert setup before
+any probe and require the actual macro's marker before catalogue discovery.
+Scoped Ruff, strict locked docs generation and all 37 docs tests (8.996 seconds)
+pass. Remopy 2.0.13 was published to GitHub and PyPI from
+`b58645763e7d24b0e20a7f5e1bf7c8410e760b73` through successful release run
+44429937102; exact-source documentation run 44429882914 passed. The generated
+sitemap-only successor `606aecf` was fast-forwarded without changing runtime
+source. The consumer's fontlab, fontgate and fontpr 1.0.3 packages were published
+from `241fa3d3220bd0c459e06f616ef307a08175333b` through successful run 44430211255.
+
+The actual CLI path confirms nonce-matched native setup completion before
+catalogue discovery timed out. Its generated macro sets the preference True;
+the separate direct native receipt above includes True readback. This proves
+script-first ordering and preference setup, not a successful native tools response.
+
+## 2026-11-19 — Issue 274 published provider/consumer delivery
+
+Remopy 2.0.12 was published to GitHub and PyPI from runtime source
+`2ed7cd298b488c013a27c3761d9550c795379dfd` through successful release run
+[44418837873](https://github.com/fontlabcom/fontlab-remopy/actions/runs/44418837873).
+The consumer's `fontlab`, `fontgate` and `fontpr` 1.0.2 packages were published
+from `3cb604419516ab068a92ebbf938a614e43f126b3` through successful release run
+[44419239311](https://github.com/Fontlab/fontlab-pypi/actions/runs/44419239311);
+all six consumer OS/Python CI combinations passed.
+
+The initial Remopy documentation run failed because the API contract expected
+11 rows after README added the twelfth row. Docs-only successor
+`18008026b4d34f2a2815bb097567eb7b017a1420` corrected the contract and site source,
+passed the unchanged ordinary hook (260 tests, 28.93 seconds), and became the
+verified remote main. Controller strict generation and all 37 docs tests passed
+in 7.034 seconds. Exact-successor documentation run
+[44419786100](https://github.com/fontlabcom/fontlab-remopy/actions/runs/44419786100)
+succeeded. The runtime release source and v2.0.12 tag remain unchanged; this
+successful docs run qualifies the successor, not the original runtime commit.
+
+Independent released-artifact verification installed all three consumer packages
+from PyPI through ordinary dependency resolution and selected Remopy 2.0.12.
+`uv pip check` passed; all eight downloaded wheel/sdist SHA-256 values agree
+across PyPI and GitHub, and installed production bytes match the released wheels.
+The released SDK fixture passes tools/eval/run/call with exactly one confirmed
+setup submission and no user-operation replay. This supersedes the candidate
+wheel dependency-floor limitation; the detailed release verification remains in
+external task evidence.
+
+Native acceptance remains open. The installed /Applications build 9813 has the
+known bridge crash, and the prescribed serialized native runner is unavailable,
+so no native admission or owner installation occurred. Real macOS cold start,
+startup-modal behavior and native Windows execution remain unverified. The
+previous WORK bytes were archived and verified before this entry was added.
+
+## 2026-11-19 — Issue 274 docs contract follow-up
+
+The main documentation check still required 11 API rows after README added
+`ensure_ready`; the actual site source also omitted that row. The check now
+requires exactly 12 rows and explicitly names `ensure_ready`, retaining every
+existing rendered-row and normative-session assertion. The API and installation
+pages describe native Windows support, bounded readiness, once-only setup,
+persistent warning suppression and startup-modal/bridge limits.
+
+The revised regression failed against the previous generated HTML, then passed
+after rebuilding. With uv 0.13.7, Python 3.13.18 and the exact hash-locked docs
+requirements, `sh src_docs/build.sh` passed strict clean generation and
+`python -m unittest discover -s tests_docs -v` passed all 37 tests in 7.125
+seconds. Generated changes are limited to the two corrected HTML pages and the
+search index. No runtime, dependency, release tag or native state changed.
+Ordinary docs integration and exact-SHA CI remain controller-owned. The previous
+WORK bytes were archived and verified before this entry was added.
+
+## 2026-11-19 — Issue 274 startup readiness source candidate
+
+Added synchronous `ensure_ready(app, command, timeout)` for native macOS and
+Windows. It launches once, checks the authenticated catalogue, and submits one
+nonce-confirmed setup macro only when the bridge reports an unavailable host.
+The macro enables external MCP and persists `generalHideWarningDialogs = True`.
+Read-only catalogue probes share the full remaining startup deadline; user
+operations are never retried. A failed or unconfirmed setup retains its files.
+Windows paths remain individual process arguments; setup source is UTF-8.
+
+The controller's unchanged `quality.sh` gate passed all 260 tests with no skips
+and one existing deprecation warning in 36.11 seconds. All six complete changed
+production modules exceed the 80% gate: setup 96.36%, compatibility 95%, and the
+other four 100%. Controller SDK 1.30.0 and 1.26.0 suites each passed 260 tests
+with no skips and the same warning in 17.08 and 17.09 seconds. A task-owned App
+sibling link permits the existing AST-only consumer check without executing App.
+Unicode-path setup is covered under a simulated Windows cp1252 locale.
+
+Independent source review, installed-wheel fixture verification and the final
+AI-slop pass are clean. The installed fixture exercises actual SDK transport and
+all four consumer CLI remote routes without launching FontLab. Task-owned graph
+analysis completed; its untraced entry points, skipped callees, unresolved receiver
+sites and file cap remain explicit limits in the independent verification report.
+Ordinary main/artifact delivery and native acceptance remain separate. The
+previous WORK bytes were verified into the external task evidence archive before
+this entry was added.
+
+No native process, installer or preference was touched. The known build 9813
+bridge crash remains a native limit. A modal startup dialog can prevent the
+first macro from running; the API times out rather than replaying it. No native
+startup argument for suppressing such dialogs was found in the inspected source.
+
+## 2026-11-18 — Issue 271 generated installer candidate
+
+Regenerated `install.vfpy` with Instamix 1.0.18, preserving project declarations and
+runtime source. Exact reviewed-template byte parity and import-sentinel/wheel-order smoke checks pass. Existing focused installer tests pass (exit 0, 0.62 seconds).
+Task-owned graph impact/change analysis cannot resolve an index; structural caller
+checks supplement this unavailable evidence. Full repository delivery gates,
+independent cohort review and native qualification remain pending. No owner install ran.
+
+
 ## 2026-11-17 — Guarded common installer source qualification
 
 The installer validates the requested FontLab data context before reusing an
