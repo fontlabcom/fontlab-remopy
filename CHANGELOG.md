@@ -5,6 +5,11 @@ this_file: CHANGELOG.md
 ## Unreleased
 
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab).
+- PyPI owner setup: configure or retain the GitHub trusted publisher for `fontlab-remopy` with repository `fontlabcom/fontlab-remopy`, workflow `release.yml` and environment `pypi`. The [2.0.13 wheel provenance](https://pypi.org/integrity/fontlab-remopy/2.0.13/fontlab_remopy-2.0.13-py3-none-any.whl/provenance) confirms this identity.
+- Issue 271: the Instamix 1.0.18 installer landed in `e2529bd`. [Release run 44411685503](https://github.com/fontlabcom/fontlab-remopy/actions/runs/44411685503) passed, and the 2.0.13 PyPI sdist contains the exact current `install.vfpy`.
+- Issue 256: the CrossOver and Wine providers landed in `4dde1bf`. All three SDK suites passed 235 tests on that source. Both provider files match the published 2.0.13 wheel and sdist byte-for-byte.
+- Issue 274: `b586457` routes setup through the public script before the first MCP probe. All three SDK suites passed 257 tests and [release run 44429937102](https://github.com/fontlabcom/fontlab-remopy/actions/runs/44429937102) published 2.0.13. Native preference readback is recorded in `964a93a`.
+- Issue 233: [documentation run 43581035677](https://github.com/fontlabcom/fontlab-remopy/actions/runs/43581035677) verified the changed-output workflow for `aab6906` and its 48-file site.
 
 ## 2.0.13 — Public script-first MCP setup
 
