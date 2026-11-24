@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- The documentation theme now requires fly-january 0.3.0 or later.
+
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab).
 - PyPI owner setup: configure or retain the GitHub trusted publisher for `fontlab-remopy` with repository `fontlabcom/fontlab-remopy`, workflow `release.yml` and environment `pypi`. The [2.0.13 wheel provenance](https://pypi.org/integrity/fontlab-remopy/2.0.13/fontlab_remopy-2.0.13-py3-none-any.whl/provenance) confirms this identity.
 - Issue 271: the Instamix 1.0.18 installer landed in `e2529bd`. [Release run 44411685503](https://github.com/fontlabcom/fontlab-remopy/actions/runs/44411685503) passed, and the 2.0.13 PyPI sdist contains the exact current `install.vfpy`.
