@@ -66,7 +66,7 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(sum(tag == 'fontlab-footer' for tag, _ in page.tags), 1)
                 paths = [urlsplit(link).path for link in page.links]
                 for name in ('fly.css', 'fly-bridge.js', 'fly.js'):
-                    self.assertTrue(any(path.endswith(f'assets/fly/{name}') for path in paths), name)
+                    self.assertIn(f'https://fontlab.dev/fontlab-www-docstheme/fly/latest/{name}', page.links)
                 self.assertFalse(any('/fltheme26/' in path for path in paths))
                 self.assertEqual([attrs.get('data-md-color-scheme') for tag, attrs in page.tags if tag == 'body'], ['default'])
                 search = [attrs for tag, attrs in page.tags if attrs.get('data-md-component') == 'search-query']

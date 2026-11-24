@@ -8,14 +8,14 @@ Remopy first-party source and documentation are licensed under the Apache Licens
 
 [Download the exact repository LICENSE](assets/LICENSE).
 
-The fly-january 0.3.0 or later theme ships its local stylesheets and scripts under the [Apache License, Version 2.0](assets/LICENSE). The MaterialX frontend retains its bundled third-party notices.
+The fly-january 0.4.0 or later (remote theme assets) theme serves its stylesheets and scripts from the FontLab CDN under the [Apache License, Version 2.0](assets/LICENSE). The MaterialX frontend retains its bundled third-party notices.
 
 
 ## Current English browser payload
 
 The [browser-component record](assets/current-frontend-notices.json) identifies the fly-january wheel, its licence, and the upstream notices, package archives and source maps for the MaterialX 10.1.8 browser assets.
 
-The [English-only omission manifest](assets/english-search-omissions.json) binds all 35 unused lunr-languages 1.20.0 helpers, including Wordcut and TinySegmenter. The build rejects theme/search-language, corpus, vendor-set/hash and local HTML-reference drift before removing them. The site ships five fly-january assets. Seven MaterialX assets retain their original bytes, and fly-january rescales rem lengths in the two MaterialX stylesheets.
+The [English-only omission manifest](assets/english-search-omissions.json) binds all 35 unused lunr-languages 1.20.0 helpers, including Wordcut and TinySegmenter. The build rejects theme/search-language, corpus, vendor-set/hash and local HTML-reference drift before removing them. Seven MaterialX assets retain their original bytes, and fly-january rescales rem lengths in the two MaterialX stylesheets.
 
 The main source map retains 211 preferred sources, including 128 exact NPM source matches; the worker map retains 13 sources, including Lunr 2.3.9. The exact clipboard distribution embeds its dependencies; select, good-listener and delegate retain their upstream README MIT link and Zeno Rocha attribution, without invented standalone licence text or dates. CSS maps retain source names without embedded source bodies.
 

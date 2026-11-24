@@ -9,7 +9,7 @@ this_file: TODO.md
 - [ ] Verify macOS and Windows installer cohort operation and owner recovery. Check Aidus/Fly adoption when admitted.
 - [ ] On Windows, verify standalone Python/uv bootstrap, wheel installation, embedded imports, Unicode-path setup and delayed catalogue readiness.
 - [ ] Verify CrossOver and Wine launch and script submission with a receipt from each, preserving unknown outcomes without replay.
-- [ ] Resolve the fly-january 0.3.0 or later asset and licence records, rerun the strict build and docs tests, and compare the generated site byte-for-byte.
+- [ ] Resolve the fly-january 0.4.0 or later (remote theme assets) asset and licence records, rerun the strict build and docs tests, and compare the generated site byte-for-byte.
 - [ ] Obtain independent site-content and local browser review. Verify the exact main documentation run, changed-output child and code-only trigger. Check hosted light mode when the private Pages hold is lifted.
 - [ ] Resolve the original archive contract against the historical 149-file raw-mode failure and external recovery evidence.
 - [ ] After qualified integration, inventory obsolete branches and files, preserve unique work, and remove only verified stale items.
