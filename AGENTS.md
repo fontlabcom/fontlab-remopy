@@ -104,7 +104,7 @@ installing into its user folder or publishing a site.
 ## Issue 233 source/build-only documentation
 
 Maintained site source is `src_docs/md`, configured by `src_docs/mkdocs.yml`;
-`docs/` is generated output. The fly-january 0.1.1 theme and its `fly` plugin
+`docs/` is generated output. The fly-january 0.2.1 theme and its `fly` plugin
 supply the FontLab menu and footer. Use a separate Python 3.13 docs environment, uv
 0.13.7 and the exact hash-locked requirements. Run `sh src_docs/build.sh` and
 `python -m unittest discover -s tests_docs -v` with that environment on PATH.

@@ -8,7 +8,7 @@ Remopy first-party source and documentation are licensed under the Apache Licens
 
 [Download the exact repository LICENSE](assets/LICENSE).
 
-The fly-january 0.1.1 theme ships its local stylesheets and scripts under the [Apache License, Version 2.0](assets/LICENSE). The MaterialX frontend retains its bundled third-party notices.
+The fly-january 0.2.1 theme ships its local stylesheets and scripts under the [Apache License, Version 2.0](assets/LICENSE). The MaterialX frontend retains its bundled third-party notices.
 
 
 ## Current English browser payload

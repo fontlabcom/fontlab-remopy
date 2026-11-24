@@ -4,10 +4,11 @@ this_file: WORK.md
 
 ## 2026-11-24 — Remopy documentation theme
 
-The strict ProperDocs build uses fly-january 0.1.1 with the FontLab footer
-and a menu labelled Remopy. Two local builds produced the same 53 files. All
-37 documentation tests passed, including English search, asset hashes and
-notice checks. Browser rendering is pending with the orchestrator.
+The docs requirements pin fly-january 0.2.1. The site config selects the FontLab
+footer and a menu labelled Remopy. During initial adoption, two local builds
+produced the same 53 files. All 37 documentation tests passed, including English
+search, asset hashes and notice checks. Browser rendering is pending with the
+orchestrator.
 
 The runtime suite passed 240 tests each on MCP 2.3.0, 1.30.0 and 1.26.0,
 with one existing bridge deprecation warning per run. The first run used a
