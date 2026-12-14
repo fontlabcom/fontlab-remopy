@@ -1,6 +1,7 @@
 # this_file: src/fontlab_remopy/setup.py
 # SPDX-License-Identifier: Apache-2.0
 """Bootstrap native MCP through a nonce-verified FontLab macro."""
+
 from __future__ import annotations
 
 import asyncio
@@ -50,18 +51,21 @@ async def _confirmation(marker: Path, nonce: str) -> None:
     while not marker.is_file():
         await asyncio.sleep(0.05)
     result = json.loads(marker.read_text())
-    if result.get('nonce') != nonce or result.get('success') is not True:
-        raise RuntimeError('FontLab MCP setup macro failed: '+str(result))
+    if result.get("nonce") != nonce or result.get("success") is not True:
+        raise RuntimeError("FontLab MCP setup macro failed: " + str(result))
 
 
 def _unavailable(error: Exception) -> bool:
     if isinstance(error, ExceptionGroup):
         return all(_unavailable(child) for child in error.exceptions)
     return isinstance(error, TimeoutError) or (
-        isinstance(error, MCPError) and str(error).startswith((
-            'Cannot connect to FontLab 9.',
-            'MCP authentication token is unavailable.',
-        ))
+        isinstance(error, MCPError)
+        and str(error).startswith(
+            (
+                "Cannot connect to FontLab 9.",
+                "MCP authentication token is unavailable.",
+            )
+        )
     )
 
 
@@ -69,7 +73,9 @@ async def _wait_tools(command: str | None, deadline: float) -> list[Tool]:
     while True:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            raise TimeoutError('FontLab MCP did not become ready before the startup deadline')
+            raise TimeoutError(
+                "FontLab MCP did not become ready before the startup deadline"
+            )
         try:
             return await probe_tools(command, timeout=remaining)
         except Exception as error:
@@ -78,17 +84,26 @@ async def _wait_tools(command: str | None, deadline: float) -> list[Tool]:
             await asyncio.sleep(min(0.1, max(0, deadline - time.monotonic())))
 
 
-async def _ensure_ready(app: str | Path, command: str | None, timeout: float) -> SetupResult:
+async def _ensure_ready(
+    app: str | Path, command: str | None, timeout: float
+) -> SetupResult:
     app = Path(app).expanduser().resolve()
-    candidate = app/'Contents/MacOS/fontlab-mcp' if sys.platform == 'darwin' else app.parent/'fontlab-mcp.exe'
-    bridge = find_bridge(command if command is not None else (candidate if candidate.is_file() else None))
+    candidate = (
+        app / "Contents/MacOS/fontlab-mcp"
+        if sys.platform == "darwin"
+        else app.parent / "fontlab-mcp.exe"
+    )
+    bridge = find_bridge(
+        command if command is not None else (candidate if candidate.is_file() else None)
+    )
     if bridge is None:
-        raise FileNotFoundError('No executable FontLab MCP bridge found')
+        raise FileNotFoundError("No executable FontLab MCP bridge found")
     return await setup_mcp(app, bridge, timeout=timeout)
 
 
-def ensure_ready(app: str | Path = DEFAULT_APP, command: str | None = None,
-                 timeout: float = 30) -> SetupResult:
+def ensure_ready(
+    app: str | Path = DEFAULT_APP, command: str | None = None, timeout: float = 30
+) -> SetupResult:
     """Launch and prove MCP readiness before executing any user operation.
 
     FontLab opens with one nonce-confirmed setup macro, enabling MCP and hiding
@@ -97,32 +112,33 @@ def ensure_ready(app: str | Path = DEFAULT_APP, command: str | None = None,
     retains its files and must not be automatically replayed.
     """
     if not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError('Startup timeout must be positive and finite')
+        raise ValueError("Startup timeout must be positive and finite")
     with start_blocking_portal() as portal:
         return portal.call(partial(_ensure_ready, app, command, timeout))
 
 
-async def setup_mcp(app: str | Path = DEFAULT_APP, command: str | None = None,
-                    timeout: float = 15) -> SetupResult:
+async def setup_mcp(
+    app: str | Path = DEFAULT_APP, command: str | None = None, timeout: float = 15
+) -> SetupResult:
     """Enable MCP once, prove macro completion, then authenticate/catalogue.
 
     On failure, the unique local macro/status files remain for inspection.
     Timeout does not establish whether the preference change executed.
     """
     if not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError('Setup timeout must be positive and finite')
-    folder = Path(tempfile.mkdtemp(prefix='fontlab-remopy-setup-'))
-    marker, script = folder/'result.json', folder/'enable.vfpy'
+        raise ValueError("Setup timeout must be positive and finite")
+    folder = Path(tempfile.mkdtemp(prefix="fontlab-remopy-setup-"))
+    marker, script = folder / "result.json", folder / "enable.vfpy"
     nonce = uuid.uuid4().hex
-    script.write_text(_script(marker,nonce), encoding='utf-8')
+    script.write_text(_script(marker, nonce), encoding="utf-8")
     deadline = time.monotonic() + timeout
     try:
         async with asyncio.timeout(timeout):
-            await asyncio.to_thread(submit_script,script,app,timeout)
-            await _confirmation(marker,nonce)
+            await asyncio.to_thread(submit_script, script, app, timeout)
+            await _confirmation(marker, nonce)
             tools = await _wait_tools(command, deadline)
     except BaseException as error:
-        error.add_note(f'Setup outcome may be unknown; inspect {folder}')
+        error.add_note(f"Setup outcome may be unknown; inspect {folder}")
         raise
     shutil.rmtree(folder)
     return SetupResult(tools)

@@ -9,10 +9,10 @@ Release: https://github.com/fontlabcom/fontlab-remopy/releases/tag/v0.2.0
 Code commit: `17cd7aeaaa7a6f2faffb9886ef797839b3781597`. The annotated tag is unchanged; this document is
 completion evidence added after actual publication.
 
-| Asset | SHA256 |
-| --- | --- |
+| Asset                                                                                                                                                | SHA256                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | [fontlab_remopy-0.2.0-py3-none-any.whl](https://github.com/fontlabcom/fontlab-remopy/releases/download/v0.2.0/fontlab_remopy-0.2.0-py3-none-any.whl) | `a291c34e2252f03d3da60781df816091dfad228a124b7dffc11c7fe26946c081` |
-| [fontlab_remopy-0.2.0.tar.gz](https://github.com/fontlabcom/fontlab-remopy/releases/download/v0.2.0/fontlab_remopy-0.2.0.tar.gz) | `980d1bd8a56e3aa1144e00c638111c645d0c4bd5cf67df38a91bef396e66c0f1` |
+| [fontlab_remopy-0.2.0.tar.gz](https://github.com/fontlabcom/fontlab-remopy/releases/download/v0.2.0/fontlab_remopy-0.2.0.tar.gz)                     | `980d1bd8a56e3aa1144e00c638111c645d0c4bd5cf67df38a91bef396e66c0f1` |
 
 Published checksum asset: https://github.com/fontlabcom/fontlab-remopy/releases/download/v0.2.0/SHA256SUMS
 

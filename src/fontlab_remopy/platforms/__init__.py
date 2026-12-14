@@ -14,6 +14,7 @@ if sys.platform == "darwin":
 elif sys.platform == "win32":
     from .windows import launch, submit_script
 else:
+
     def launch(app: str | Path = DEFAULT_APP, timeout: float = 10) -> None:
         """Report unsupported native application launch on this platform."""
         raise NotImplementedError(

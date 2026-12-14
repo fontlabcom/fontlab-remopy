@@ -16,7 +16,9 @@ FIXTURE = ROOT / "tests" / "fixtures" / "mcp_server.py"
 
 
 def load():
-    spec = importlib.util.spec_from_file_location("fontlab_remote", ROOT / "glyphs" / "fontlab_remote.py")
+    spec = importlib.util.spec_from_file_location(
+        "fontlab_remote", ROOT / "glyphs" / "fontlab_remote.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -61,12 +63,18 @@ def test_client_when_tool_error_then_raises_with_message(remote):
 def test_client_when_bridge_silent_then_deadline_and_cleanup(remote):
     started = time.monotonic()
     with pytest.raises(remote.FontLabError, match="No answer"):
-        remote.FontLabClient([sys.executable, "-c", "import time; time.sleep(60)"], timeout=0.5)
+        remote.FontLabClient(
+            [sys.executable, "-c", "import time; time.sleep(60)"], timeout=0.5
+        )
     assert time.monotonic() - started < 5
 
 
 def test_client_when_bridge_exits_then_error_includes_stderr(remote):
-    command = [sys.executable, "-c", "import sys; sys.stderr.write('Cannot connect to FontLab 9'); sys.exit(1)"]
+    command = [
+        sys.executable,
+        "-c",
+        "import sys; sys.stderr.write('Cannot connect to FontLab 9'); sys.exit(1)",
+    ]
     with pytest.raises(remote.FontLabError, match="Cannot connect to FontLab 9"):
         remote.FontLabClient(command, timeout=5)
 
@@ -77,7 +85,12 @@ def test_call_when_null_is_error_then_success(remote):
             pass
 
         def request(self, method, params=None):
-            return {"isError": None, "content": [{"type": "text", "text": '{"success": true, "output": "X:1\\n"}'}]}
+            return {
+                "isError": None,
+                "content": [
+                    {"type": "text", "text": '{"success": true, "output": "X:1\\n"}'}
+                ],
+            }
 
     fake = Fake()
     assert fake.run_python("x") == "X:1\n"
@@ -101,7 +114,7 @@ def test_find_bridge_when_override_missing_then_error(remote, monkeypatch):
         remote.find_bridge()
 
 
-BRIDGE = r'''
+BRIDGE = r"""
 import json, sys, time
 log = open(sys.argv[1], "a")
 def send(message):
@@ -122,7 +135,7 @@ send({"jsonrpc": "2.0", "method": "notifications/message", "params": {}})
 for _ in range(2):
     log.write(sys.stdin.readline()); log.flush()
 send({"jsonrpc": "2.0", "id": request["id"], "result": {"answer": 42}})
-'''
+"""
 
 
 def fake(tmp_path, mode):
@@ -131,10 +144,14 @@ def fake(tmp_path, mode):
     return [sys.executable, str(script), str(tmp_path / "log.jsonl"), mode]
 
 
-def test_request_when_server_pings_with_same_id_then_pong_and_real_result(remote, tmp_path):
+def test_request_when_server_pings_with_same_id_then_pong_and_real_result(
+    remote, tmp_path
+):
     with remote.FontLabClient(fake(tmp_path, "ping"), timeout=10) as fl:
         assert fl.request("tools/list") == {"answer": 42}
-    replies = [json.loads(line) for line in (tmp_path / "log.jsonl").read_text().splitlines()]
+    replies = [
+        json.loads(line) for line in (tmp_path / "log.jsonl").read_text().splitlines()
+    ]
     assert replies[0] == {"jsonrpc": "2.0", "id": 2, "result": {}}
     assert replies[1]["id"] == "s1" and replies[1]["error"]["code"] == -32601
 

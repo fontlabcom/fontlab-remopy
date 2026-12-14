@@ -17,9 +17,15 @@ def _tool(name, schema):
 STRICT = {"type": "object", "properties": {"font_id": {}, "master_name": {}}}
 CATALOGUE = [
     _tool("list_kerning_pairs", STRICT),
-    _tool("open_schema", {"type": "object", "properties": {"a": {}}, "additionalProperties": True}),
+    _tool(
+        "open_schema",
+        {"type": "object", "properties": {"a": {}}, "additionalProperties": True},
+    ),
     _tool("no_props", {"type": "object"}),
-    _tool("any_schema", {"type": "object", "properties": {"a": {}}, "additionalProperties": {}}),
+    _tool(
+        "any_schema",
+        {"type": "object", "properties": {"a": {}}, "additionalProperties": {}},
+    ),
 ]
 
 
@@ -112,7 +118,9 @@ async def test_call_tool_when_unknown_argument_then_refused_and_nothing_sent(one
 async def test_call_tool_when_known_arguments_then_sent(one_shot):
     mcp_api, session = one_shot
     await mcp_api.call_tool("list_kerning_pairs", {"font_id": 1, "master_name": "Bold"})
-    assert session.called == [("list_kerning_pairs", {"font_id": 1, "master_name": "Bold"})]
+    assert session.called == [
+        ("list_kerning_pairs", {"font_id": 1, "master_name": "Bold"})
+    ]
 
 
 async def test_run_python_one_shot_when_called_then_catalogue_not_fetched(one_shot):

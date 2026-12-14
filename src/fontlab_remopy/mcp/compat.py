@@ -1,6 +1,7 @@
 # this_file: src/fontlab_remopy/mcp/compat.py
 # SPDX-License-Identifier: Apache-2.0
 """The few MCP SDK differences between v1 (camelCase, RootModel) and v2 (snake_case)."""
+
 from __future__ import annotations
 
 from typing import Any

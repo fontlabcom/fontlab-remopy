@@ -4,21 +4,20 @@ this_file: src_docs/md/api-and-glyphs-cli.md
 
 # API, sessions and command line
 
-
-| Name | What it does |
-| --- | --- |
-| `FontLab(command=None, timeout=30)` | Synchronous client; use as `with FontLab() as fl:`. `command` is the bridge executable, `timeout` seconds per call |
-| `AsyncFontLab(command=None, timeout=30)` | Same operations as `async with` and `await` |
-| `fl.run(code, **vars)` | Run Python in FontLab; returns `ExecutionResult(value, stdout, stderr)`; set `result` to return a value |
-| `fl.eval(expression, **vars)` | Evaluate one expression; returns the JSON value |
-| `fl.execute_script(path, **vars)` | Run a `.flpy`/`.vfpy` file, `__file__` set to its resolved path |
-| `fl.tool(name, **arguments)` / `fl.tools()` | Call any native tool by name / list the live catalogue with schemas. Unknown argument names raise `ValueError` (FontLab would drop them silently); the master argument is `master_name` |
-| `fl.fonts()`, `fl.output()`, named controls | Open fonts; recent captured output; the catalogue tools listed below |
-| `@fl.python` | Run a decorated function remotely with JSON arguments and result |
-| `enable_mcp()` | Inside FontLab: set `mcp.enabled` and notify the host (no `save()`) |
-| `ensure_ready(app=..., command=None, timeout=30)` | Synchronous native launch and bounded MCP readiness; one setup macro when unavailable |
-| `setup_mcp()`, `launch()`, `submit_script()`, `find_bridge()` | Launch FontLab, enable MCP from outside, locate the bridge |
-| `call_tool()`, `run_python()`, `execute_script()`, `probe_tools()` | One-shot async functions for single calls |
+| Name                                                               | What it does                                                                                                                                                                            |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FontLab(command=None, timeout=30)`                                | Synchronous client; use as `with FontLab() as fl:`. `command` is the bridge executable, `timeout` seconds per call                                                                      |
+| `AsyncFontLab(command=None, timeout=30)`                           | Same operations as `async with` and `await`                                                                                                                                             |
+| `fl.run(code, **vars)`                                             | Run Python in FontLab; returns `ExecutionResult(value, stdout, stderr)`; set `result` to return a value                                                                                 |
+| `fl.eval(expression, **vars)`                                      | Evaluate one expression; returns the JSON value                                                                                                                                         |
+| `fl.execute_script(path, **vars)`                                  | Run a `.flpy`/`.vfpy` file, `__file__` set to its resolved path                                                                                                                         |
+| `fl.tool(name, **arguments)` / `fl.tools()`                        | Call any native tool by name / list the live catalogue with schemas. Unknown argument names raise `ValueError` (FontLab would drop them silently); the master argument is `master_name` |
+| `fl.fonts()`, `fl.output()`, named controls                        | Open fonts; recent captured output; the catalogue tools listed below                                                                                                                    |
+| `@fl.python`                                                       | Run a decorated function remotely with JSON arguments and result                                                                                                                        |
+| `enable_mcp()`                                                     | Inside FontLab: set `mcp.enabled` and notify the host (no `save()`)                                                                                                                     |
+| `ensure_ready(app=..., command=None, timeout=30)`                  | Synchronous native launch and bounded MCP readiness; one setup macro when unavailable                                                                                                   |
+| `setup_mcp()`, `launch()`, `submit_script()`, `find_bridge()`      | Launch FontLab, enable MCP from outside, locate the bridge                                                                                                                              |
+| `call_tool()`, `run_python()`, `execute_script()`, `probe_tools()` | One-shot async functions for single calls                                                                                                                                               |
 
 Errors: `NativeExecutionError` (a tool or the remote Python failed; `.payload` has type,
 message, traceback and partial output), `ResultTransportError` (the result could not be
@@ -133,9 +132,7 @@ fontlab-remopy execute example.flpy
 fontlab-remopy call list_fonts
 ```
 
-
 ## Remote-control FontLab from Glyphs
-
 
 `glyphs/fontlab_remote.py` runs inside Glyphs 3 or 4 (or any Python 3.8+) with the
 standard library only, so Glyphs' Python needs nothing installed. It starts FontLab's

@@ -30,7 +30,11 @@ def test_normalize_when_optional_flag_null_preserves_payload_and_request_id():
 
 
 def test_normalize_when_tool_error_preserves_true():
-    original = message(types.JSONRPCResponse(jsonrpc="2.0", id=7, result={"isError": True, "content": []}))
+    original = message(
+        types.JSONRPCResponse(
+            jsonrpc="2.0", id=7, result={"isError": True, "content": []}
+        )
+    )
     assert unwrap(normalize_result(original)).result["isError"] is True
 
 
@@ -50,7 +54,9 @@ def test_compat_when_v1_or_v2_style_objects_then_same_answers():
 
     from fontlab_remopy.mcp.compat import next_cursor, wire
 
-    assert is_error(SimpleNamespace(isError=True)) and not is_error(SimpleNamespace(is_error=False))
+    assert is_error(SimpleNamespace(isError=True)) and not is_error(
+        SimpleNamespace(is_error=False)
+    )
     assert next_cursor(SimpleNamespace(nextCursor="a")) == "a"
     assert next_cursor(SimpleNamespace(next_cursor=None)) is None
     dumped = wire(types.CallToolResult(isError=True, content=[]))

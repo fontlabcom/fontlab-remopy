@@ -5,13 +5,19 @@ this_file: CHANGELOG.md
 ## Unreleased
 
 - The site now uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
+
 - The documentation theme now requires fly-january 0.3.0 or later.
 
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab).
+
 - PyPI owner setup: configure or retain the GitHub trusted publisher for `fontlab-remopy` with repository `fontlabcom/fontlab-remopy`, workflow `release.yml` and environment `pypi`. The [2.0.13 wheel provenance](https://pypi.org/integrity/fontlab-remopy/2.0.13/fontlab_remopy-2.0.13-py3-none-any.whl/provenance) confirms this identity.
+
 - Issue 271: the Instamix 1.0.18 installer landed in `e2529bd`. [Release run 44411685503](https://github.com/fontlabcom/fontlab-remopy/actions/runs/44411685503) passed, and the 2.0.13 PyPI sdist contains the exact current `install.vfpy`.
+
 - Issue 256: the CrossOver and Wine providers landed in `4dde1bf`. All three SDK suites passed 235 tests on that source. Both provider files match the published 2.0.13 wheel and sdist byte-for-byte.
+
 - Issue 274: `b586457` routes setup through the public script before the first MCP probe. All three SDK suites passed 257 tests and [release run 44429937102](https://github.com/fontlabcom/fontlab-remopy/actions/runs/44429937102) published 2.0.13. Native preference readback is recorded in `964a93a`.
+
 - Issue 233: [documentation run 43581035677](https://github.com/fontlabcom/fontlab-remopy/actions/runs/43581035677) verified the changed-output workflow for `aab6906` and its 48-file site.
 
 ## 2.0.13 — Public script-first MCP setup
@@ -93,7 +99,6 @@ conflict preflight support, selects compatible local wheels and reports complete
 work before an installation failure. Exact reviewed-template byte parity and import-sentinel/wheel-order smoke checks pass. Existing focused installer tests pass (exit 0, 0.62 seconds).
 Consumer integration, released archives and native execution remain separate checks.
 
-
 ## 2026-11-17 — Relay refuses FontLab as its Python; installer stub 1.0.15 (Issue 259 follow-ups)
 
 - `fontlab_remopy.mcp` refuses to start its relay when `sys.executable` is FontLab
@@ -136,7 +141,6 @@ installed provider/consumer coherence, owner recovery and native/Windows receipt
 acceptance are separate from these source tests. Existing consumer-execution,
 Aidus/Fly, unknown Windows replay, private Pages and paused-work holds remain.
 
-
 ## 2026-11-17 — Issue 256 Windows submission source checks
 
 - Add explicit CrossOver/Wine launch and script submission providers and CLI
@@ -169,8 +173,6 @@ Aidus/Fly, unknown Windows replay, private Pages and paused-work holds remain.
 Copied the reviewed shared installer exactly: dependency constraints and managed origins remain protected; inactive conditional dependencies are filtered before sibling execution in the resolver target Python. FontLab imports remain standard-library-only. Package identity, runtime APIs, dependency declarations, scripts, bundles and legal files are unchanged. The real source-archive check now includes the exact root installer; the prior omission was reproduced before the single allowlist addition.
 
 Fresh isolated successor: the eight reviewed source postimages were hash-verified before transfer; the approved AGENTS priority amendment is separate. Independent source review passed. Focused archive/layout checks pass on Python 3.11 arm64 (9 passed). Controller full-suite checks passed on locked SDK, MCP 1.30.0 and MCP 1.26.0: each 179 passed with one existing missing-App-sibling skip, in 21.66/26.07/26.61 seconds pytest time (22.05/26.78/27.03 seconds command elapsed). The lock remains byte-exact. The older attempt remains held; historical graph scope and control-state uncertainty remain open. Normal hooks, fresh-main merge and independent merge review, main delivery/CI, tag/release/downloads, installed provider closure and admitted FontLab/native/full-cohort workflows remain pending. No owner-folder installation or native operation ran.
-
-
 
 ## 2026-11-14 — Remopy 2.0.2 Apache release qualified
 
@@ -255,16 +257,16 @@ Independent postpublication REMOPY-RELEASE-REVIEW.md approves these bounded sour
 
 - The owner chose removal (Q6=A). The eight pre-1.2 warning shims are gone; importing them raises `ModuleNotFoundError`. Change imports as follows:
 
-| Removed import | Use instead |
-| --- | --- |
-| `fontlab_remopy.control` | `fontlab_remopy.client` (`FontLab`, `AsyncFontLab`) |
-| `fontlab_remopy.controls` | `fontlab_remopy.actions` (`Controls`) |
-| `fontlab_remopy.functions` | `fontlab_remopy.remote` (`remote_function`) |
-| `fontlab_remopy.execution` | `fontlab_remopy.results` (`ExecutionResult`, `ResultTransportError`, `encode_execution`, `decode_execution`, `MAX_CODE_BYTES`, `MAX_OUTPUT_BYTES`) |
-| `fontlab_remopy.native` | `fontlab_remopy.host` (`enable_mcp`) |
-| `fontlab_remopy.mcp_api` | `fontlab_remopy.mcp` (`NativeExecutionError`, `bridge_parameters`, `probe_tools`, `call_tool`, `run_python`, `execute_script`) |
-| `fontlab_remopy.mcp_compat` | `fontlab_remopy.mcp.compat` (`field`, `is_error`, `next_cursor`, `wire`, `unwrap`) |
-| `fontlab_remopy.launch_api` | `fontlab_remopy.platforms` (`ScriptSubmission`, `find_bridge`, `launch`, `submit_script`, `DEFAULT_APP`) |
+| Removed import              | Use instead                                                                                                                                        |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fontlab_remopy.control`    | `fontlab_remopy.client` (`FontLab`, `AsyncFontLab`)                                                                                                |
+| `fontlab_remopy.controls`   | `fontlab_remopy.actions` (`Controls`)                                                                                                              |
+| `fontlab_remopy.functions`  | `fontlab_remopy.remote` (`remote_function`)                                                                                                        |
+| `fontlab_remopy.execution`  | `fontlab_remopy.results` (`ExecutionResult`, `ResultTransportError`, `encode_execution`, `decode_execution`, `MAX_CODE_BYTES`, `MAX_OUTPUT_BYTES`) |
+| `fontlab_remopy.native`     | `fontlab_remopy.host` (`enable_mcp`)                                                                                                               |
+| `fontlab_remopy.mcp_api`    | `fontlab_remopy.mcp` (`NativeExecutionError`, `bridge_parameters`, `probe_tools`, `call_tool`, `run_python`, `execute_script`)                     |
+| `fontlab_remopy.mcp_compat` | `fontlab_remopy.mcp.compat` (`field`, `is_error`, `next_cursor`, `wire`, `unwrap`)                                                                 |
+| `fontlab_remopy.launch_api` | `fontlab_remopy.platforms` (`ScriptSubmission`, `find_bridge`, `launch`, `submit_script`, `DEFAULT_APP`)                                           |
 
 - `fontlab_remopy.mcp_bridge` still ships with its stderr `DeprecationWarning` and goes one major later.
 - `tests/test_deprecated_modules.py` now checks that each removed path raises `ModuleNotFoundError`, is absent from the package, and that its replacement module provides every moved name; it also checks that `mcp_bridge` still ships.
@@ -311,7 +313,6 @@ proof stays separate.
 ## 2026-11-11 — Issue 250 documentation environment
 
 - Document the separate locked Python 3.13 docs recipe. With the clean hash-locked install (`mkdocs-materialx==10.1.8`), all 36 docs tests pass; MaterialX 10.2 reproduces the earlier errors. SDK suite via the workspace recipe: 152 passed (the push gate also ran the added `__main__` entry test). No source or test change.
-
 
 ## 2026-11-10 — live font editing rule (Issue 250, D44)
 
@@ -360,7 +361,7 @@ Prepare append-only AGENTS guidance for separate task-owned graph HOME and stora
   folder; the link target is never written. A directory where a script file
   belongs is still refused.
 - Required packages are installed on every run. Packages that no package
-  index carries (the fontlab-* packages, pythonqtside) are installed from
+  index carries (the fontlab-\* packages, pythonqtside) are installed from
   checkouts beside this one through their own `install.vfpy`, once per run
   and safe against cycles. uv receives every other requirement, so version
   ranges, markers and extras are enforced. Without uv, sibling checkouts are
@@ -388,9 +389,9 @@ Prepared repository-specific organization, test and MVP/delivery guidance from c
 
 Issue122worktree-only execution and old source-head handoff are superseded. Keep all three SDK lines, installed native/nonce/launch and relocated App UI consumer requirements on the current isolated tuple. Historical passing results retain their dated source and acceptance scope in the entries above and original history below. This documentation change creates no new runtime acceptance.
 
----
-this_file: CHANGELOG.md
----
+______________________________________________________________________
+
+## this_file: CHANGELOG.md
 
 ## 2.0.4 (2026-11-16)
 
@@ -406,20 +407,26 @@ this_file: CHANGELOG.md
 
 - Rename `control` to `client`, `controls` to `actions`, `functions` to
   `remote`, `execution` to `results`, and `native` to `host`.
+
 - Rename `mcp_api` to `mcp`, `mcp_compat` to `mcp.compat`, and `launch_api`
   to the platform dispatcher `platforms` (macOS implementation in `platforms.macos`).
+
 - Retain all eight old module paths as deprecated forwarders: imports emit
   `DeprecationWarning` and alias the canonical modules, preserving object identity.
+
 - Keep portable bridge discovery and submission data in `discovery`; importing
   `platforms` on other systems no longer imports `platforms.macos`. Unsupported
   launch/submission still raise `NotImplementedError` naming the platform.
 
 - Move clients, named actions, remote functions, result transport and host setup
   into `client.py`, `actions.py`, `remote.py`, `results.py` and `host.py`.
+
 - Group MCP APIs, relay and SDK compatibility under `mcp/`; move macOS launch
   and script submission to `platforms/macos/`, selected through `platforms`.
+
 - Preserve all lazy public exports and the deprecated `mcp_bridge` entry point
   and `normalize_result`/`relay` imports for external configurations and Aidus.
+
 - Update tests, examples and current module references. Dependencies, native
   execution limits, nonce handling and call serialization remain unchanged.
 
@@ -432,6 +439,7 @@ this_file: CHANGELOG.md
 ## 2026-11-03 — install.vfpy fixes from runs inside FontLab 9
 
 Verified by installing all nine packages inside FontLab 9 (Python 3.11.6, arm64).
+
 - Dependencies with console scripts (glyphsLib, fontTools) failed: uv writes them to
   `site-packages/../../../bin`, which resolves through the venv link to the FontLab
   folder. `bin`, `share` and `include` there now link back into `.venv`.
@@ -475,6 +483,7 @@ tree or an untagged HEAD) and `install.vfpy` (editable install into FontLab's ve
 from inside FontLab). Version stays hatch-vcs from `vX.Y.Z` tags.
 
 <!-- workspace-handoff:2026-11-03 -->
+
 ## 2026-11-03 — documentation handoff for November 2–3
 
 No new November 2–3 runtime delivery is attributed here; the current native-access hold is external to source tests.
@@ -489,10 +498,10 @@ no runtime source, installation, native session, branch/ref, release or site was
 changed by this documentation maintenance. Source/archive/ordinary/native and
 promotion acceptance remain separate claims. Detailed workspace evidence is
 recorded in the root CHANGELOG and retained verification reports.
+
 <!-- /workspace-handoff -->
 
 # Changelog
-
 
 ## 2026-11-10 — Issue 250 documentation round
 
@@ -531,8 +540,7 @@ recorded in the root CHANGELOG and retained verification reports.
 
 ## v0.2.1 (2026-10-16)
 
-MCP SDK v2 support (mcp>=1.26,<3 via mcp_compat.py), Glyphs-side remote control script, CLI wire-format output, docs and dependency reconciliation (issues 101/104/106). Release review: verification/issue-106/reviews/X5-fontlab-remopy.md.
-
+MCP SDK v2 support (mcp>=1.26,\<3 via mcp_compat.py), Glyphs-side remote control script, CLI wire-format output, docs and dependency reconciliation (issues 101/104/106). Release review: verification/issue-106/reviews/X5-fontlab-remopy.md.
 
 - 2026-10-15 (review R-mcp2): the `tools` and `call` CLI output uses the MCP wire
   format (camelCase) on both SDK lines; DEPENDENCIES.md states the v1/v2 dependency
@@ -566,22 +574,33 @@ MCP SDK v2 support (mcp>=1.26,<3 via mcp_compat.py), Glyphs-side remote control 
 
 - Preserve Unicode line separators in JSON values, captured streams and native
   exceptions by splitting transport envelopes only on LF; never replay failures.
+
 - Add reusable synchronous FontLab and AsyncFontLab contexts with JSON-native
   eval/run/script results and separate stdout/stderr/native tracebacks.
+
 - Add ordinary @fl.python functions with real signature/default binding,
   metadata preservation, explicit capture/source boundaries and isolated scope.
+
 - Add short fonts()/glyph(name), named native control helpers and live schemas.
+
 - Keep idle sessions alive; fence queued/new calls after timeout/cancellation,
   preserve unknown-outcome notes, and reap SDK bridge processes on cleanup.
+
 - Preserve public NativeExecutionError when it escapes a connection context.
 
 - Extract reusable fontlab_remopy launch, file submission, authenticated native
   MCP discovery/call, verified Python/script execution and MCP setup APIs.
+
 - Preserve actual tool/native errors and unknown timeout outcomes without retry.
+
 - Retain narrow null isError normalization with official SDK message handling.
+
 - Close relay stream channels before teardown and verify child cleanup by PID.
+
 - Preserve current source hashes/licenses in an excluded recovery archive.
+
 - Verify thirteen regressions and live MCP setup/46 tools/.flpy completion.
+
 - Show unknown execution outcomes and retained setup status notes on CLI timeout.
 
 ## v0.2.0 publication verified
@@ -610,7 +629,6 @@ No open work. Issue 101 shipped as v0.2.0; the issue 104 Glyphs remote script an
 # Tasks
 
 No open tasks.
-
 
 ## 2026-11-06 — Issue 233 source/build-only site candidate
 
@@ -641,7 +659,6 @@ review, actual main Actions, fresh-epoch generated delivery, installed/native
 acceptance and private P/L remain separate. No product/native suite, owner
 installation, commit, push or Pages operation was performed.
 
-
 ## 2026-11-07 — Exact frontend notices and English search assets
 
 Added exact upstream frontend notices and source-map provenance for the existing MaterialX 10.1.8 payload. Explicit English configuration and a small build hook reject language, corpus, reference, asset-set or hash drift before omitting the 35 unused language helpers. All nine retained core assets, original product legal files, guides, catalogue rows, media, runtime and dependency/build locks are preserved.
@@ -650,7 +667,6 @@ The strict site build and all 35 documentation tests pass. The complete new hook
 
 Private Pages configuration, grants, requests and publication remain owner-held; this source follow-up adds none.
 No product release or installation is claimed. Prior ordinary artifacts remain bound to their recorded revisions; a later Git revision changes genuine hatch-vcs metadata. Full current source archives include these documentation additions; no unchanged-sdist or whole-wheel identity is asserted. Native acceptance and owner installation remain separate.
-
 
 ## 2026-11-07 — installed icon path-tuple inventory refinement
 

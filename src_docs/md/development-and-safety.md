@@ -25,7 +25,6 @@ Envelope regressions cover Unicode separators, missing/duplicate/malformed and
 oversized results, and verify that decoding failures never replay operations.
 Historical installed/native receipts remain separate from the current source and website. Requalify setup, catalogue, nonce-verified script execution and launch on the actual supported host before claiming current native acceptance.
 
-
 ## Execution limits and ownership
 
 The native `run_python` deadline is fixed at five seconds, with 32768-byte code and 65536-byte output bounds. A client wait timeout does not stop native execution; deferred event-loop work outlives the scheduling call. Never replay a mutation after timeout, cancellation or a result decoding failure. Inspect native state before choosing another operation; reopen a fenced session before new calls.

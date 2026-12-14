@@ -48,7 +48,10 @@ def test_controls_when_named_call_made_then_catalogue_tool_and_arguments_match(m
 
 
 def test_controls_when_glyph_called_then_name_becomes_glyph_name_argument():
-    assert Recorder().glyph("A", layer="x") == ("get_glyph", {"glyph_name": "A", "layer": "x"})
+    assert Recorder().glyph("A", layer="x") == (
+        "get_glyph",
+        {"glyph_name": "A", "layer": "x"},
+    )
 
 
 def _text(value):
@@ -72,16 +75,28 @@ class FakeSession:
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 exec(arguments["code"], {})  # noqa: S102 - the code under test
-            return CallToolResult.model_validate(_text({"success": True, "output": out.getvalue()}))
+            return CallToolResult.model_validate(
+                _text({"success": True, "output": out.getvalue()})
+            )
         if name == "boom":
             return CallToolResult.model_validate({"content": [], "isError": True})
         if name == "two":
             return CallToolResult.model_validate(
-                {"content": [{"type": "text", "text": "1"}, {"type": "text", "text": "2"}], "isError": False}
+                {
+                    "content": [
+                        {"type": "text", "text": "1"},
+                        {"type": "text", "text": "2"},
+                    ],
+                    "isError": False,
+                }
             )
         if name == "list_fonts":
-            return CallToolResult.model_validate(_text({"fonts": [{"family_name": "F"}]}))
-        return CallToolResult.model_validate(_text({"name": name, "arguments": arguments}))
+            return CallToolResult.model_validate(
+                _text({"fonts": [{"family_name": "F"}]})
+            )
+        return CallToolResult.model_validate(
+            _text({"name": name, "arguments": arguments})
+        )
 
 
 def connected(session, **kwargs):
@@ -92,13 +107,17 @@ def connected(session, **kwargs):
 
 def test_async_when_tools_paged_then_all_pages_are_collected():
     tool = {"name": "a", "inputSchema": {"type": "object"}}
-    pages = [ListToolsResult.model_validate({"tools": [tool], "nextCursor": "n"}),
-             ListToolsResult.model_validate({"tools": [{**tool, "name": "b"}]})]
+    pages = [
+        ListToolsResult.model_validate({"tools": [tool], "nextCursor": "n"}),
+        ListToolsResult.model_validate({"tools": [{**tool, "name": "b"}]}),
+    ]
     names = [t.name for t in asyncio.run(connected(FakeSession(pages)).tools())]
     assert names == ["a", "b"]
 
 
-def test_async_when_run_eval_and_execute_script_then_values_and_streams_round_trip(tmp_path):
+def test_async_when_run_eval_and_execute_script_then_values_and_streams_round_trip(
+    tmp_path,
+):
     async def scenario():
         client = connected(FakeSession())
         done = await client.run("print('hi'); result = n * 2", n=21)
@@ -171,7 +190,9 @@ def test_sync_when_connected_flag_set_then_enter_refused():
 def test_sync_when_bridge_missing_then_enter_raises_and_resets(monkeypatch):
     monkeypatch.setattr("fontlab_remopy.client.find_bridge", lambda command: None)
     client = FontLab()
-    with pytest.raises(BaseException) as caught:  # may arrive wrapped by the SDK task group
+    with pytest.raises(
+        BaseException
+    ) as caught:  # may arrive wrapped by the SDK task group
         client.__enter__()
     assert "No executable FontLab MCP bridge" in repr(caught.value)
     assert client._stack is None and client._portal is None

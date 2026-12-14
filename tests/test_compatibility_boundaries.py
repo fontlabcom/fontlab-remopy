@@ -17,13 +17,20 @@ from fontlab_remopy.actions import Controls
 @pytest.mark.parametrize(
     "method,tool",
     [
-        ("font_info", "get_font_info"), ("glyph_info", "get_glyph"),
-        ("list_glyphs", "list_glyphs"), ("font_metrics", "get_font_metrics"),
-        ("glyph_metrics", "get_glyph_metrics"), ("run_actions", "run_actions"),
-        ("output", "get_python_output"), ("open_font", "open_font"),
-        ("new_font", "new_font"), ("save_font", "save_font"),
-        ("close_font", "close_font"), ("activate_font", "set_active_font"),
-        ("activate_glyph", "set_active_glyph"), ("set_font_metrics", "set_font_metrics"),
+        ("font_info", "get_font_info"),
+        ("glyph_info", "get_glyph"),
+        ("list_glyphs", "list_glyphs"),
+        ("font_metrics", "get_font_metrics"),
+        ("glyph_metrics", "get_glyph_metrics"),
+        ("run_actions", "run_actions"),
+        ("output", "get_python_output"),
+        ("open_font", "open_font"),
+        ("new_font", "new_font"),
+        ("save_font", "save_font"),
+        ("close_font", "close_font"),
+        ("activate_font", "set_active_font"),
+        ("activate_glyph", "set_active_glyph"),
+        ("set_font_metrics", "set_font_metrics"),
         ("set_glyph_metrics", "set_glyph_metrics"),
     ],
 )
@@ -51,13 +58,16 @@ def test_host_when_import_fails_then_only_missing_host_is_translated(monkeypatch
     assert (caught.value.__cause__ if name == "fontlab" else caught.value) is missing
 
 
-def test_platform_dispatch_when_not_macos_then_both_operations_name_platform(monkeypatch):
+def test_platform_dispatch_when_not_macos_then_both_operations_name_platform(
+    monkeypatch,
+):
     try:
         with monkeypatch.context() as patch:
             patch.setattr(sys, "platform", "linux")
             importlib.reload(platforms)
             for function, args in (
-                (platforms.launch, ()), (platforms.submit_script, ("script.flpy",)),
+                (platforms.launch, ()),
+                (platforms.submit_script, ("script.flpy",)),
             ):
                 with pytest.raises(NotImplementedError, match="platform: linux"):
                     function(*args)
@@ -83,10 +93,14 @@ def test_client_when_timeout_invalid_then_refuses_connection(timeout):
 @pytest.mark.asyncio
 async def test_client_when_already_connected_then_refuses_reentry_and_paginates():
     connection = client.AsyncFontLab()
-    connection._session = SimpleNamespace(list_tools=AsyncMock(side_effect=[
-        SimpleNamespace(tools=["first"], next_cursor="next"),
-        SimpleNamespace(tools=["second"], next_cursor=None),
-    ]))
+    connection._session = SimpleNamespace(
+        list_tools=AsyncMock(
+            side_effect=[
+                SimpleNamespace(tools=["first"], next_cursor="next"),
+                SimpleNamespace(tools=["second"], next_cursor=None),
+            ]
+        )
+    )
     with pytest.raises(RuntimeError, match="already connected"):
         await connection.__aenter__()
     assert await connection.tools() == ["first", "second"]
@@ -103,11 +117,15 @@ def test_remote_when_not_sync_function_then_refuses_before_transport():
 
 
 @pytest.mark.parametrize("source", [None, "answer = 42"])
-def test_remote_when_source_unavailable_or_not_function_then_guides_caller(monkeypatch, source):
+def test_remote_when_source_unavailable_or_not_function_then_guides_caller(
+    monkeypatch, source
+):
     def function():
         return 42
 
-    getsource = Mock(return_value=source) if source else Mock(side_effect=OSError("no source"))
+    getsource = (
+        Mock(return_value=source) if source else Mock(side_effect=OSError("no source"))
+    )
     monkeypatch.setattr(remote.inspect, "getsource", getsource)
     with pytest.raises(ValueError, match="source"):
         remote.remote_function(None, function)

@@ -37,7 +37,21 @@ fallback_version = "0.1.0"
 [tool.hatch.build.targets.wheel]
 packages = ["src/fontlab_remopy"]
 [tool.hatch.build.targets.sdist]
-only-include = ["install.vfpy", "src", "tests", "examples", "glyphs", "pyproject.toml", "README.md", "LICENSE", "NOTICE", "MIGRATION.json", "CHANGELOG.md", "DEPENDENCIES.md", "test.sh"]
+only-include = [
+  "install.vfpy",
+  "src",
+  "tests",
+  "examples",
+  "glyphs",
+  "pyproject.toml",
+  "README.md",
+  "LICENSE",
+  "NOTICE",
+  "MIGRATION.json",
+  "CHANGELOG.md",
+  "DEPENDENCIES.md",
+  "test.sh",
+]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

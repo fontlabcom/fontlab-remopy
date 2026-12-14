@@ -32,9 +32,14 @@ async def test_setup_when_submitted_then_proves_nonce_or_retains_failure_files(
 
     monkeypatch.setattr(Path, "write_text", windows_write_text)
     prefs, items = Mock(), Mock()
-    monkeypatch.setitem(sys.modules, "fontlab", SimpleNamespace(
-        flPreferences=lambda: prefs, flItems=items,
-    ))
+    monkeypatch.setitem(
+        sys.modules,
+        "fontlab",
+        SimpleNamespace(
+            flPreferences=lambda: prefs,
+            flItems=items,
+        ),
+    )
 
     def submit(path, app, timeout):
         if failure:
@@ -42,7 +47,9 @@ async def test_setup_when_submitted_then_proves_nonce_or_retains_failure_files(
         runpy.run_path(str(path))
 
     async def catalogue(*args, **kwargs):
-        assert (folder / "result.json").is_file(), "Submit and confirm the .vfpy before any MCP probe"
+        assert (folder / "result.json").is_file(), (
+            "Submit and confirm the .vfpy before any MCP probe"
+        )
         assert prefs.generalHideWarningDialogs is True
         return []
 
@@ -67,7 +74,9 @@ async def test_setup_when_submitted_then_proves_nonce_or_retains_failure_files(
 
 
 @pytest.mark.asyncio
-async def test_confirmation_when_marker_arrives_then_waits_and_verifies(tmp_path, monkeypatch):
+async def test_confirmation_when_marker_arrives_then_waits_and_verifies(
+    tmp_path, monkeypatch
+):
     marker = tmp_path / "result.json"
 
     async def write_marker(_):
@@ -86,7 +95,9 @@ async def test_confirmation_when_marker_arrives_then_waits_and_verifies(tmp_path
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("broken", [False, True])
-async def test_relay_when_finished_or_failed_then_closes_both_writers(monkeypatch, broken):
+async def test_relay_when_finished_or_failed_then_closes_both_writers(
+    monkeypatch, broken
+):
     sent = asyncio.Event()
     messages = []
 
@@ -152,7 +163,9 @@ def test_package_entry_when_run_as_module_then_exits_with_cli_status(monkeypatch
 def test_relay_main_when_called_then_sets_process_grace_and_runs_bridge(monkeypatch):
     import mcp.client.stdio as sdk_stdio
 
-    monkeypatch.setattr(sdk_stdio, "PROCESS_TERMINATION_TIMEOUT", sdk_stdio.PROCESS_TERMINATION_TIMEOUT)
+    monkeypatch.setattr(
+        sdk_stdio, "PROCESS_TERMINATION_TIMEOUT", sdk_stdio.PROCESS_TERMINATION_TIMEOUT
+    )
     monkeypatch.setattr(sys, "argv", ["relay", "fixture bridge"])
     run = Mock()
     monkeypatch.setattr(relay.anyio, "run", run)

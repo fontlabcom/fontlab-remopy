@@ -20,16 +20,31 @@ REMOVED = {
     "functions": ("remote", ("remote_function",)),
     "execution": (
         "results",
-        ("ExecutionResult", "ResultTransportError", "encode_execution",
-         "decode_execution", "MAX_CODE_BYTES", "MAX_OUTPUT_BYTES"),
+        (
+            "ExecutionResult",
+            "ResultTransportError",
+            "encode_execution",
+            "decode_execution",
+            "MAX_CODE_BYTES",
+            "MAX_OUTPUT_BYTES",
+        ),
     ),
     "native": ("host", ("enable_mcp",)),
     "mcp_api": (
         "mcp",
-        ("NativeExecutionError", "bridge_parameters", "probe_tools",
-         "call_tool", "run_python", "execute_script"),
+        (
+            "NativeExecutionError",
+            "bridge_parameters",
+            "probe_tools",
+            "call_tool",
+            "run_python",
+            "execute_script",
+        ),
     ),
-    "mcp_compat": ("mcp.compat", ("field", "is_error", "next_cursor", "wire", "unwrap")),
+    "mcp_compat": (
+        "mcp.compat",
+        ("field", "is_error", "next_cursor", "wire", "unwrap"),
+    ),
     "launch_api": (
         "platforms",
         ("ScriptSubmission", "find_bridge", "launch", "submit_script", "DEFAULT_APP"),

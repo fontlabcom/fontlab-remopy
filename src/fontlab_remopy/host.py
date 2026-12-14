@@ -8,8 +8,10 @@ def enable_mcp(enabled: bool = True) -> None:
     try:
         import fontlab
     except ModuleNotFoundError as error:
-        if error.name == 'fontlab':
-            raise RuntimeError('enable_mcp requires execution inside FontLab') from error
+        if error.name == "fontlab":
+            raise RuntimeError(
+                "enable_mcp requires execution inside FontLab"
+            ) from error
         raise
-    fontlab.flPreferences().load({'mcp.enabled':enabled})
+    fontlab.flPreferences().load({"mcp.enabled": enabled})
     fontlab.flItems.notifyPreferencesChanged()

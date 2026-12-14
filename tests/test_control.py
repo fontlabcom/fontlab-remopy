@@ -79,7 +79,7 @@ def test_json_line_separators_preserve_native_exception_and_partial_streams(sepa
     "output, message",
     [
         ("random", "missing"),
-        ('FONTLAB_REMOPY_nonce:{}\nFONTLAB_REMOPY_nonce:{}\n', "ambiguous"),
+        ("FONTLAB_REMOPY_nonce:{}\nFONTLAB_REMOPY_nonce:{}\n", "ambiguous"),
         ('FONTLAB_REMOPY_nonce:{"nonce":', "Incomplete remote JSON"),
     ],
 )

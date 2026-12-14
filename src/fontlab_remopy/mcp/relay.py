@@ -50,7 +50,9 @@ async def relay(command: str) -> None:
                         async for message in source:
                             if isinstance(message, Exception):
                                 raise message
-                            await destination.send(normalize_result(message) if normalize else message)
+                            await destination.send(
+                                normalize_result(message) if normalize else message
+                            )
                     finally:
                         group.cancel_scope.cancel()
 

@@ -1,4 +1,4 @@
-#MenuTitle: FontLab Remote Control
+# MenuTitle: FontLab Remote Control
 # this_file: glyphs/fontlab_remote.py
 # SPDX-License-Identifier: Apache-2.0
 __doc__ = """
@@ -44,7 +44,9 @@ def find_bridge():
     for path in candidates:
         if path and os.access(path, os.X_OK):
             return path
-    raise FontLabError("FontLab 9's fontlab-mcp bridge was not found; set FONTLAB_MCP_COMMAND")
+    raise FontLabError(
+        "FontLab 9's fontlab-mcp bridge was not found; set FONTLAB_MCP_COMMAND"
+    )
 
 
 class FontLabClient:
@@ -58,20 +60,28 @@ class FontLabClient:
         self._buffer = b""
         self._stderr = tempfile.TemporaryFile()  # noqa: SIM115 - session owns this file until close(); a pipe could stall the bridge
         self._process = subprocess.Popen(
-            list(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=self._stderr, bufsize=0,
+            list(command),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=self._stderr,
+            bufsize=0,
         )
         # Writes poll for room with the request deadline, so a bridge that
         # stops reading can't block Glyphs inside write().
         os.set_blocking(self._process.stdin.fileno(), False)
         try:
-            self.server = self.request("initialize", {
-                "protocolVersion": PROTOCOL,
-                "capabilities": {},
-                "clientInfo": {"name": "glyphs-fontlab-remote", "version": "1"},
-            })
-            self._send({"jsonrpc": "2.0", "method": "notifications/initialized"},
-                       time.monotonic() + self.timeout)
+            self.server = self.request(
+                "initialize",
+                {
+                    "protocolVersion": PROTOCOL,
+                    "capabilities": {},
+                    "clientInfo": {"name": "glyphs-fontlab-remote", "version": "1"},
+                },
+            )
+            self._send(
+                {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                time.monotonic() + self.timeout,
+            )
         except BaseException:
             self.close()
             raise
@@ -100,17 +110,21 @@ class FontLabClient:
 
     def _send(self, message, deadline):
         """Write one JSON line, all of it, before ``deadline``."""
-        data = memoryview((json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8"))
+        data = memoryview(
+            (json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8")
+        )
         fd = self._process.stdin.fileno()
         while data:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise FontLabError(f"FontLab bridge could not send within {float(self.timeout):.1f} s")
+                raise FontLabError(
+                    f"FontLab bridge could not send within {float(self.timeout):.1f} s"
+                )
             _, ready, _ = select.select([], [fd], [], remaining)
             if not ready:
                 continue
             try:
-                data = data[os.write(fd, data):]
+                data = data[os.write(fd, data) :]
             except BlockingIOError:
                 continue
             except OSError as error:
@@ -121,7 +135,9 @@ class FontLabClient:
         while b"\n" not in self._buffer:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise FontLabError(f"No answer from FontLab within {float(self.timeout):.1f} s")
+                raise FontLabError(
+                    f"No answer from FontLab within {float(self.timeout):.1f} s"
+                )
             ready, _, _ = select.select([fd], [], [], remaining)
             if not ready:
                 continue
@@ -129,7 +145,9 @@ class FontLabClient:
             if not chunk:
                 self._stderr.seek(0)
                 detail = self._stderr.read().decode("utf-8", "replace").strip()
-                raise FontLabError("FontLab bridge exited" + (": " + detail if detail else ""))
+                raise FontLabError(
+                    "FontLab bridge exited" + (": " + detail if detail else "")
+                )
             self._buffer += chunk
         line, self._buffer = self._buffer.split(b"\n", 1)
         return line
@@ -144,7 +162,10 @@ class FontLabClient:
         deadline = time.monotonic() + self.timeout
         self._next_id += 1
         ident = self._next_id
-        self._send({"jsonrpc": "2.0", "id": ident, "method": method, "params": params or {}}, deadline)
+        self._send(
+            {"jsonrpc": "2.0", "id": ident, "method": method, "params": params or {}},
+            deadline,
+        )
         while True:
             line = self._readline(deadline).strip()
             if not line:
@@ -158,7 +179,9 @@ class FontLabClient:
                 continue
             if "error" in message:
                 error = message["error"]
-                raise FontLabError(f"{error.get('message')!s} (code {error.get('code')!s})")
+                raise FontLabError(
+                    f"{error.get('message')!s} (code {error.get('code')!s})"
+                )
             return message.get("result", {})
 
     def _answer(self, message, deadline):
@@ -166,8 +189,14 @@ class FontLabClient:
         if message["method"] == "ping":
             reply = {"jsonrpc": "2.0", "id": message["id"], "result": {}}
         else:
-            reply = {"jsonrpc": "2.0", "id": message["id"],
-                     "error": {"code": -32601, "message": "Method not supported: " + str(message["method"])}}
+            reply = {
+                "jsonrpc": "2.0",
+                "id": message["id"],
+                "error": {
+                    "code": -32601,
+                    "message": "Method not supported: " + str(message["method"]),
+                },
+            }
         self._send(reply, deadline)
 
     def tools(self):
@@ -183,7 +212,11 @@ class FontLabClient:
     def call(self, name, **arguments):
         """Call a FontLab tool; JSON text results are decoded. Tool errors raise."""
         result = self.request("tools/call", {"name": name, "arguments": arguments})
-        texts = [item.get("text", "") for item in result.get("content", []) if item.get("type") == "text"]
+        texts = [
+            item.get("text", "")
+            for item in result.get("content", [])
+            if item.get("type") == "text"
+        ]
         if result.get("isError"):  # FontLab sends isError: null on success
             raise FontLabError(f"FontLab tool {name!s} failed: {' '.join(texts)}")
         if not texts and result.get("structuredContent") is not None:
@@ -201,18 +234,24 @@ class FontLabClient:
         payload = self.call("run_python", code=code)
         if isinstance(payload, dict) and "success" in payload:
             if not payload["success"]:
-                raise FontLabError(f"FontLab Python failed: {payload.get('error', payload)!s}")
+                raise FontLabError(
+                    f"FontLab Python failed: {payload.get('error', payload)!s}"
+                )
             return payload.get("output", "")
         return payload
 
     def eval(self, expression):
         """Evaluate a Python expression in FontLab and return its JSON value."""
         marker = f"GLYPHS_FONTLAB_{uuid.uuid4().hex}:"
-        output = self.run_python(f"import json as _json\nprint({marker!r} + _json.dumps(({expression!s}), ensure_ascii=False))")
+        output = self.run_python(
+            f"import json as _json\nprint({marker!r} + _json.dumps(({expression!s}), ensure_ascii=False))"
+        )
         for line in output.split("\n"):
             if line.startswith(marker):
-                return json.loads(line[len(marker):])
-        raise FontLabError(f"FontLab returned no value for {expression!r}: {output.strip()}")
+                return json.loads(line[len(marker) :])
+        raise FontLabError(
+            f"FontLab returned no value for {expression!r}: {output.strip()}"
+        )
 
 
 def glyphs_font_name():
@@ -227,12 +266,18 @@ def glyphs_font_name():
 
 def main():
     with FontLabClient() as fl:
-        version = fl.eval("__import__('PythonQt').QtGui.QApplication.instance().applicationVersion")
+        version = fl.eval(
+            "__import__('PythonQt').QtGui.QApplication.instance().applicationVersion"
+        )
         fonts = fl.call("list_fonts").get("fonts", [])
-        print(f"FontLab {version!s} (MCP server {fl.server.get('serverInfo', {}).get('name', '?')!s})")
+        print(
+            f"FontLab {version!s} (MCP server {fl.server.get('serverInfo', {}).get('name', '?')!s})"
+        )
         print(f"FontLab open fonts: {len(fonts):d}")
         for font in fonts:
-            print(f"  - {font.get('family_name', '?')!s} {font.get('style_name', '')!s}")
+            print(
+                f"  - {font.get('family_name', '?')!s} {font.get('style_name', '')!s}"
+            )
         print(f"FontLab says 2 + 40 = {fl.eval('2 + 40')!s}")
     print(f"Glyphs current font: {glyphs_font_name()!s}")
 

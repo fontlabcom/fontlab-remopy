@@ -12,12 +12,12 @@ from ..discovery import DEFAULT_APP, ScriptSubmission
 
 def _start(app: str | Path, timeout: float, *arguments: str) -> None:
     if not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError('Launch timeout must be positive and finite')
+        raise ValueError("Launch timeout must be positive and finite")
     executable = Path(app).expanduser().resolve()
     if not executable.is_file():
         raise FileNotFoundError(executable)
-    if sys.platform != 'win32':
-        raise NotImplementedError('Native Windows launch requires Windows')
+    if sys.platform != "win32":
+        raise NotImplementedError("Native Windows launch requires Windows")
     subprocess.Popen([str(executable), *arguments])
 
 
