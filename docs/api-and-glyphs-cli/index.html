@@ -518,6 +518,7 @@
 
 
 <h1 id="api-sessions-and-command-line">API, sessions and command line</h1>
+<p>Use a Python session to run several commands against the same FontLab instance, or use <code>fontlab-remopy</code> for a single operation.</p>
 <table>
 <thead>
 <tr>
@@ -564,7 +565,7 @@
 </tr>
 <tr>
 <td><code>ensure_ready(app=..., command=None, timeout=30)</code></td>
-<td>Synchronous native launch and bounded MCP readiness; one setup macro when unavailable</td>
+<td>Synchronous native launch and bounded MCP readiness; one setup macro before probing</td>
 </tr>
 <tr>
 <td><code>setup_mcp()</code>, <code>launch()</code>, <code>submit_script()</code>, <code>find_bridge()</code></td>
@@ -576,9 +577,10 @@
 </tr>
 </tbody>
 </table>
-<p>Errors: <code>NativeExecutionError</code> (a tool or the remote Python failed; <code>.payload</code> has type,
-message, traceback and partial output), <code>ResultTransportError</code> (the result could not be
-recovered; the call may have run), <code>ValueError</code> (bad <code>timeout</code>, variable name or oversized
+<p>Errors: <code>NativeExecutionError</code> (a tool or remote Python failed; <code>.payload</code> retains
+the tool error or the captured Python exception and partial output),
+<code>ResultTransportError</code> (the result could not be recovered; the call may have
+run), <code>ValueError</code> (bad <code>timeout</code>, variable name or oversized
 code), <code>FileNotFoundError</code> (no bridge executable), <code>RuntimeError</code> (used outside a context, or
 after a timeout until you open a fresh one), and <code>TimeoutError</code> (the call exceeded <code>timeout</code>;
 the outcome is unknown, so check FontLab before repeating).</p>
@@ -637,7 +639,7 @@ automatically retried.</p>
 <p><code>launch()</code> requests native macOS or Windows application launch.
 <code>submit_script()</code> requests a file open and returns execution_verified=False:
 submission alone cannot prove execution. Windows callers can select the full
-FontLab executable path with <code>app</code>; MCP uses the matching bridge executable.</p>
+FontLab executable path with <code>app</code>. Select the matching bridge separately with <code>command</code>.</p>
 <p><code>ensure_ready(app=..., command=None, timeout=30)</code> waits for the authenticated
 catalogue before returning. One finite startup deadline covers file submission,
 setup and catalogue discovery. FontLab opens with one nonce-confirmed setup macro
@@ -660,18 +662,28 @@ also launches FontLab when needed:</p>
 
 <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">setup_mcp</span><span class="p">())</span>
 </code></pre></div>
-<p>The external <code>fontlab-cli</code> uses <code>ensure_ready()</code> automatically before its
-<code>tools</code>, <code>eval</code>, <code>run</code> and <code>call</code> operations.</p>
-<p>Discovery checks an explicit argument or FONTLAB_MCP_COMMAND, then the native
-bridge on PATH or the FontLab 9 bundle. The legacy AIDUS_FONTLAB_MCP_COMMAND
-variable remains accepted for migration. Paths containing spaces are preserved.
-An explicit missing executable never falls back to a different FontLab build.</p>
+<p><code>fontlab-remopy tools</code> waits up to <code>--timeout</code> seconds for the catalogue.
+<code>execute</code> and <code>call</code> wait up to 5 seconds (less if <code>--timeout</code> is shorter),
+then get the full <code>--timeout</code> for execution (30 seconds by default).
+<code>execute</code> reads the UTF-8 file before contacting FontLab, then runs it with
+<code>__name__</code> set to <code>"__main__"</code> and <code>__file__</code> set to the resolved path.
+A catalogue timeout occurs before the requested operation is sent. Only
+read-only startup probes retry. These commands connect to a running or starting
+FontLab with MCP enabled. Use <code>fontlab-remopy setup</code> to launch FontLab and enable MCP.</p>
+<p>Pass <code>--bridge</code> and <code>--timeout</code> before the subcommand. Bridge discovery tries the
+explicit executable, <code>FONTLAB_MCP_COMMAND</code> and the legacy
+<code>AIDUS_FONTLAB_MCP_COMMAND</code> in that order. With no override, it checks PATH and
+the default FontLab installation. <code>ensure_ready(app=...)</code> prefers a bridge
+shipped with the selected application when <code>command</code> is omitted. Quote paths
+with spaces. A missing override fails without falling back.</p>
 <div class="highlight"><pre><span></span><code>fontlab-remopy<span class="w"> </span>launch
 fontlab-remopy<span class="w"> </span>--timeout<span class="w"> </span><span class="m">15</span><span class="w"> </span>setup
 fontlab-remopy<span class="w"> </span>tools
 fontlab-remopy<span class="w"> </span>execute<span class="w"> </span>example.flpy
 fontlab-remopy<span class="w"> </span>call<span class="w"> </span>list_fonts
+fontlab-remopy<span class="w"> </span>call<span class="w"> </span>get_glyph_metrics<span class="w"> </span>--arguments<span class="w"> </span><span class="s1">'{"glyph_name":"A"}'</span>
 </code></pre></div>
+<p><code>call</code> prints the MCP result as JSON. Check <code>isError</code> for tool failures.</p>
 <h2 id="remote-control-fontlab-from-glyphs">Remote-control FontLab from Glyphs</h2>
 <p><code>glyphs/fontlab_remote.py</code> runs inside Glyphs 3 or 4 (or any Python 3.8+) with the
 standard library only, so Glyphs' Python needs nothing installed. It starts FontLab's

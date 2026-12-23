@@ -584,12 +584,13 @@
 
 
 <h1 id="development-and-safety">Development and safety</h1>
+<p>Check that your client works with both supported MCP SDK versions and learn how to handle a timeout without repeating a font edit.</p>
 <h2 id="mcp-sdk-compatibility">MCP SDK compatibility</h2>
 <p>Remopy runs on both MCP SDK lines (<code>mcp&gt;=1.26,&lt;3</code>). <code>mcp/compat.py</code> holds the only
 differences it meets: v2's snake_case fields (<code>is_error</code>, <code>next_cursor</code>), wire dumps
 with <code>by_alias=True</code>, and v1's RootModel wrapper around JSON-RPC messages. Test both:</p>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span>
-./test.sh<span class="w">                                                        </span><span class="c1"># locked SDK (2.x)</span>
+./test.sh<span class="w">                                                        </span><span class="c1"># locked SDK (2.4.1)</span>
 uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--with<span class="w"> </span><span class="s2">"mcp==1.30.0"</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w">     </span><span class="c1"># v1 line</span>
 uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--with<span class="w"> </span><span class="s2">"mcp==1.26.0"</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w">     </span><span class="c1"># v1 floor</span>
 uv<span class="w"> </span>build
@@ -607,8 +608,8 @@ Historical installed/native receipts remain separate from the current source and
 <h2 id="public-imports-and-compatibility-paths">Public imports and compatibility paths</h2>
 <p>Public <code>FontLab</code> and <code>AsyncFontLab</code> imports remain lazy. Remopy 2.0 removed the eight pre-1.2 module paths (<code>control</code>, <code>controls</code>, <code>execution</code>, <code>functions</code>, <code>launch_api</code>, <code>mcp_api</code>, <code>mcp_compat</code>, <code>native</code>); the CHANGELOG lists the replacement for each. The deprecated <code>python -m fontlab_remopy.mcp_bridge &lt;command&gt;</code> entry point and its <code>normalize_result</code> and <code>relay</code> imports remain compatible with saved MCP configurations; they emit a <code>DeprecationWarning</code> on stderr and never write to stdout, which carries MCP. The current relay entry point is <code>python -m fontlab_remopy.mcp.relay &lt;command&gt;</code>. SDK framing, authentication and spawning remain SDK-owned. Normalization preserves true tool errors and RPC errors; child cleanup timing does not change the native Python deadline.</p>
 <h2 id="website-checks">Website checks</h2>
-<p>Use a separate Python 3.13 environment and uv 0.13.7, install <code>src_docs/requirements.txt</code> with <code>--require-hashes</code>, then run <code>sh src_docs/build.sh</code> and <code>python -m unittest discover -s tests_docs -v</code>. The build uses the source commit's timestamp once for deterministic output. Every main push builds the exact source SHA, publishes a normal docs-only child only when output changes, then verifies the immutable source/output lineage and independently rebuilds all output. Private Pages permissions and requests remain disabled.</p>
-<p>Source, ordinary installed origins, all three SDK suites, native behavior, canonical adoption and publication are distinct gates. Issue 123 remains paused. The website does not establish a fresh SDK or native result.</p>
+<p>Use a separate Python 3.13 environment and uv 0.13.7, install <code>src_docs/requirements.txt</code> with <code>--require-hashes</code>, then run <code>sh src_docs/build.sh</code> and <code>python -m unittest discover -s tests_docs -v</code>. The build uses the source commit's timestamp once for deterministic output. Every main push builds the exact source SHA, commits generated files only when output changes, then verifies the immutable source/output lineage and independently rebuilds all output. Verify the published site separately. <a href="https://code.fontlab.com/fontlab-remopy/">Remopy documentation</a></p>
+<p>Test the SDK versions and the installed package in FontLab separately from the website build.</p>
 
 
 
