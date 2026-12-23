@@ -122,8 +122,10 @@ The external `fontlab-cli` uses `ensure_ready()` automatically before its
 `tools`, `eval`, `run` and `call` operations.
 
 `fontlab-remopy tools`, `execute` and `call` wait for the catalogue while
-FontLab starts. The `--timeout` budget includes this wait. Only read-only
-startup probes retry. These commands leave preferences alone. Use
+FontLab starts. `tools` waits up to `--timeout` seconds. `execute` and `call`
+wait up to 5 seconds (less if `--timeout` is shorter), then get the full
+`--timeout` for execution (30 seconds by default). Only read-only startup
+probes retry. These commands leave preferences alone. Use
 `fontlab-remopy setup` to launch FontLab and enable MCP explicitly.
 
 Discovery checks an explicit argument or FONTLAB_MCP_COMMAND, then the native

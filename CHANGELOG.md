@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- The CLI guide describes `--timeout` as the README and the code do: `execute` and `call` get the full time after the wait for FontLab.
+
 - The CLI waits for FontLab’s tool catalogue and reports underlying errors. The README shows how to capture a script’s windows.
 
 - The site now uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
