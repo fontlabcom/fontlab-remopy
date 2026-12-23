@@ -44,14 +44,16 @@ Official SDK docs/source consulted:
 [v1.26 README](https://github.com/modelcontextprotocol/python-sdk/blob/v1.26.0/README.md),
 [v1.30 stdio](https://github.com/modelcontextprotocol/python-sdk/blob/v1.30.0/src/mcp/client/stdio/__init__.py),
 [v1.30 ClientSession](https://github.com/modelcontextprotocol/python-sdk/blob/v1.30.0/src/mcp/client/session.py).
-Development environment: mcp 2.3.0 / anyio 4.15.1; the suite also runs on mcp 1.30.0
-and 1.26.0 (README). The process-local SDK cleanup constant exists in 1.26, 1.30
-and 2.3. v2 migration guide: https://py.sdk.modelcontextprotocol.io/v2/migration/
+The runtime lock pins MCP 2.4.1 and AnyIO 4.16.0. The earlier MCP 2.3.0
+checks used AnyIO 4.15.1. The test matrix also uses MCP 1.30.0 and 1.26.0.
+The process-local SDK cleanup constant was checked in 1.26, 1.30 and 2.3.
+[MCP SDK v2 migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/)
 
 ## Independent documentation environment
 
 Python 3.13 and uv 0.13.7 build the site separately from the product runtime.
-`src_docs/requirements.in` requires fly-january 0.4.0 or later (remote theme assets). The lock includes its figure-groups
+`src_docs/requirements.in` requires fly-january 0.4.0 or later. The lock pins
+0.4.0 with its figure-groups
 dependency alongside ProperDocs 1.6.7, MkDocs 1.6.1, MaterialX 10.1.8 and
 PyMdown Extensions 11.0.1. The theme supplies the FontLab menu and footer.
 The generated frontend retains the vendor licence notices in `docs/assets/`.

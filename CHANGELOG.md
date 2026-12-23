@@ -2,11 +2,28 @@
 this_file: CHANGELOG.md
 ---
 
-## Unreleased
+## 2.0.15 — 2026-12-23
+
+### CLI
 
 - The CLI guide describes `--timeout` as the README and the code do: `execute` and `call` get the full time after the wait for FontLab.
 
 - The CLI waits for FontLab’s tool catalogue and reports underlying errors. The README shows how to capture a script’s windows.
+
+- Moved script file reads and path resolution ahead of the first probe. Gave
+  `execute` and `call` their full client timeout after a catalogue wait of at
+  most five seconds. Distinguished catalogue timeouts from operations with an
+  unknown outcome. Added offline coverage for these paths. (`699de1b`)
+- Preserved the last connection error at the startup deadline. Updated
+  unsupported-platform errors to list macOS and Windows, and ignored the
+  local `coverage.json` report. (`d0dbde0`)
+
+### Documentation
+
+- Rebuilt the checked-in site after switching to the remote Fly theme.
+  (`d7deaa6`)
+
+## 2.0.14 — 2026-12-14
 
 - The site now uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
 

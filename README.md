@@ -105,7 +105,7 @@ from fontlab_remopy import setup_mcp
 asyncio.run(setup_mcp())
 ```
 
-`fontlab-cli tools`, `eval`, `run` and `call` use `ensure_ready()` automatically.
+Use `fontlab-remopy setup` for the same setup from the command line.
 
 ## CrossOver and Wine script submission
 
@@ -119,20 +119,22 @@ Choose the backend explicitly. CrossOver requires its existing standard macOS
 `~/Library/Application Support/CrossOver/Bottles/NAME` bottle, a native executable
 path inside that bottle's `drive_c`, and an executable CrossOver Wine launcher.
 The validated absolute bottle selector avoids configured bottle search paths.
-Scripts are existing native files and may be outside the bottle:
+Scripts are existing native files and may be outside the bottle. Set
+`CROSSOVER_APP` to the location of CrossOver.app:
 
 ```sh
 fontlab-remopy --timeout 10 submit ./probe.vfpy --backend crossover \
-  --bottle fontlab --wine /Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine \
+  --bottle fontlab --wine "$CROSSOVER_APP/Contents/SharedSupport/CrossOver/bin/wine" \
   --executable "$HOME/Library/Application Support/CrossOver/Bottles/fontlab/drive_c/Program Files/Fontlab/FontLab 9/FontLab 9.exe"
 ```
 
-For ordinary Wine, use `--backend wine --prefix /existing/prefix`, together with
-`--wine /path/to/wine` and `--executable /existing/prefix/drive_c/path/FontLab.exe`.
+For ordinary Wine, use `--backend wine --prefix "$WINEPREFIX"` with
+`--wine "$WINE_LAUNCHER"` and `--executable "$FONTLAB_EXE"`. Set these variables
+to the existing prefix, Wine launcher and FontLab executable.
 Both executable and script must be inside that prefix's `drive_c`; no Z: mapping
 is assumed. `launch` takes the same backend options without a script path.
 Default `launch` and `submit PATH` use the native application provider on macOS
-or Windows. Windows defaults to `%ProgramFiles%\\Fontlab\\FontLab 9\\FontLab 9.exe`;
+or Windows. Windows defaults to `%ProgramFiles%\Fontlab\FontLab 9\FontLab 9.exe`;
 Python callers may pass the full executable path as `app`.
 
 Python callers can import `launch` and `submit_script` explicitly from
@@ -149,18 +151,16 @@ bridge availability still require separate native qualification.
 For an optional in-app installation, open `install.vfpy` from a checkout in FontLab
 (double-click it or drop it onto FontLab), then restart FontLab. The file is a
 short stub that hands the work to
-[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix); if
-instamix is not installed yet, the stub installs it from PyPI first. Instamix
-installs the package into FontLab's own `site-packages` and records the install
-under the extension id `com.fontlab.remopy`.
+[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix). If a
+compatible Instamix is missing, the stub checks for a local wheel before using
+PyPI. Instamix installs the package into FontLab's own `site-packages` and
+records the install under the extension id `com.fontlab.remopy`.
 
-## Development status — 2026-11-05
+## Development status
 
-Canonical source inspected for this proposal: `33a03efbda44`. This is a dated source observation, not an installed or native acceptance claim.
-
-Reconcile caller migrations and Issue 207 distribution changes without removing genuine supported-host or SDK compatibility.
-
-Requalify installed launch/catalogue/nonce execution on the supported host and the App-owned native UI consumer; timeouts do not cancel host code.
+Offline tests cover delayed catalogue readiness, startup and execution
+timeouts, and reporting of underlying bridge errors. Live FontLab and Windows
+verification remain open.
 
 ## Repository and development
 
@@ -184,11 +184,11 @@ PATH="$PWD/.docs-venv/bin:$PATH" sh src_docs/build.sh
 PATH="$PWD/.docs-venv/bin:$PATH" python -m unittest discover -s tests_docs -v
 ```
 
-Run the build before checking generated output. The site uses fly-january 0.4.0 or later (remote theme assets)
-for the FontLab menu and footer. The asset and English search checks depend on
+Run the build before checking generated output. The lock pins fly-january 0.4.0,
+which provides the remote theme assets and the FontLab menu and footer.
+The asset and English search checks depend on
 MaterialX 10.1.8. Review the generated assets and their licences when updating
-the lock. PySide6 is not FontLab's native
-PythonQt environment; native checks use pythonqtside in FontLab.
+the lock. Native UI checks use FontLab's PythonQt environment.
 
 ## API reference
 
@@ -207,9 +207,10 @@ PythonQt environment; native checks use pythonqtside in FontLab.
 | `setup_mcp()`, `launch()`, `submit_script()`, `find_bridge()`      | Launch FontLab, enable MCP from outside, locate the bridge                                                                                                                              |
 | `call_tool()`, `run_python()`, `execute_script()`, `probe_tools()` | One-shot async functions for single calls                                                                                                                                               |
 
-Errors: `NativeExecutionError` (a tool or the remote Python failed; `.payload` has type,
-message, traceback and partial output), `ResultTransportError` (the result could not be
-recovered; the call may have run), `ValueError` (bad `timeout`, variable name or oversized
+Errors: `NativeExecutionError` (a tool or remote Python failed; `.payload` retains
+the tool error or the captured Python exception and partial output),
+`ResultTransportError` (the result could not be recovered; the call may have
+run), `ValueError` (bad `timeout`, variable name or oversized
 code), `FileNotFoundError` (no bridge executable), `RuntimeError` (used outside a context, or
 after a timeout until you open a fresh one), and `TimeoutError` (the call exceeded `timeout`;
 the outcome is unknown, so check FontLab before repeating).
@@ -272,8 +273,8 @@ SDK result, including real errors. FontLab's fixed execution deadline remains
 unchanged. Timeouts leave a mutation's outcome unknown; operations are never
 automatically retried.
 
-`launch()` requests application launch. `submit_script()` uses file association
-and returns execution_verified=False: submission alone cannot prove execution.
+`launch()` requests application launch. `submit_script()` sends a file-open
+request and returns `execution_verified=False`.
 Native launch and file submission support macOS and Windows.
 MCP can use an explicitly configured executable on other supported SDK platforms.
 
@@ -286,14 +287,17 @@ It does not call save() or clear application logs.
 `fontlab-remopy tools` waits up to `--timeout` seconds for the catalogue.
 `execute` and `call` wait up to 5 seconds (less if `--timeout` is shorter),
 then get the full `--timeout` for execution (30 seconds by default).
-`execute` reads the script before contacting FontLab. Only read-only
-startup probes retry. These commands leave preferences alone. Use
-`fontlab-remopy setup` to launch FontLab and enable MCP explicitly.
+`execute` reads the UTF-8 script before contacting FontLab. A catalogue timeout
+occurs before the requested operation is sent. Only read-only startup probes
+retry. These commands connect to a running or starting FontLab with MCP
+enabled. Use `fontlab-remopy setup` to launch FontLab and enable MCP.
 
-Discovery checks an explicit argument or FONTLAB_MCP_COMMAND, then the native
-bridge on PATH or the FontLab 9 bundle. The legacy AIDUS_FONTLAB_MCP_COMMAND
-variable remains accepted for migration. Paths containing spaces are preserved.
-An explicit missing executable never falls back to a different FontLab build.
+Pass `--bridge` and `--timeout` before the subcommand. Bridge discovery tries the
+explicit executable, `FONTLAB_MCP_COMMAND` and the legacy
+`AIDUS_FONTLAB_MCP_COMMAND` in that order. With no override, it checks PATH and
+the default FontLab installation. `ensure_ready(app=...)` prefers a bridge
+shipped with the selected application when `command` is omitted. Quote paths
+with spaces. A missing override fails without falling back.
 
 ```sh
 fontlab-remopy launch
@@ -301,7 +305,10 @@ fontlab-remopy --timeout 15 setup
 fontlab-remopy tools
 fontlab-remopy execute example.flpy
 fontlab-remopy call list_fonts
+fontlab-remopy call get_glyph_metrics --arguments '{"glyph_name":"A"}'
 ```
+
+`call` prints the MCP result as JSON. Check `isError` for tool failures.
 
 The MCP SDK (v1 or v2 line) owns framing, authentication, process spawning and teardown. A
 small relay normalizes only isError:null, preserving actual true error flags and
@@ -329,10 +336,10 @@ JSON/Unicode/stream transport, source failures, native error parsing, extended p
 setup, normalization, real SDK framing and timeout child-process cleanup by PID.
 Envelope regressions cover Unicode separators, missing/duplicate/malformed and
 oversized results, and verify that decoding failures never replay operations.
-Live checks verify nonce-matched .flpy execution through MCP, launch, native
+Earlier live checks verified nonce-matched .flpy execution through MCP, launch, native
 preference setup and the authenticated tool catalogue in FontLab 9 (46 tools at
 migration, 47 in the later MCP v2 session). Installed-artifact
-checks and project-wide release gates are recorded in WORK.md.
+checks are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 MIGRATION.json retains historical source hashes and the recovery archive digest.
 No recovery archive is present in this checkout or its distributions; this
@@ -347,7 +354,9 @@ Public imports such as `from fontlab_remopy import FontLab` are unchanged and
 remain lazy. `client.py` provides the sync/async clients, `actions.py` their named
 controls and `python()` decorator, `remote.py` function transport, `results.py`
 execution envelopes, and import-light `host.py` the in-FontLab helper. `setup.py`
-uses the `platforms` layer; native launch and submission live in `platforms/macos/` and `platforms/windows.py`.
+uses the `platforms` layer. Native launch and submission live in
+`platforms/macos/` and `platforms/windows.py`. The CrossOver and Wine providers
+live in `platforms/crossover.py` and `platforms/wine.py`.
 Unsupported launch/submission errors name the platform; explicit bridge discovery
 remains available for MCP use outside macOS.
 
@@ -390,13 +399,10 @@ Glyphs script fail before this one starts.
 
 ## Status
 
-Issue 101 migration and the added control scope are complete and released as
-verified v0.2.0 (RELEASE.md): launch, `.flpy`, MCP setup/catalogue/calls,
-synchronous and asynchronous contexts, decorated remote functions, JSON/Unicode
-results and streams, errors, per-call deadlines with unknown-outcome fencing and
-process cleanup, all checked from installed artifacts in FontLab.
+The [release record](RELEASE.md) describes the installed FontLab checks for
+v0.2.0. See [CHANGELOG.md](CHANGELOG.md) for subsequent releases.
 
-## Issue 233 source/build-only documentation
+## Documentation source and generated site
 
 Maintained site source is `src_docs/md`, configured by `src_docs/mkdocs.yml`;
 `docs/` is generated output. Use a separate Python 3.13 docs environment, uv

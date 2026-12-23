@@ -26,7 +26,10 @@ Requalify installed launch/catalogue/nonce execution on the supported host and t
 
 ## Organization and checks
 
-`src/fontlab_remopy/` contains clients, actions, discovery and MCP compatibility; `examples/`, `glyphs/` and `tests/` hold consumers and checks. App owns the relocated `examples/native_ui.py`.
+`src/fontlab_remopy/` contains the clients, actions, CLI, discovery and setup.
+Platform providers live in `platforms/` and SDK compatibility in `mcp/compat.py`.
+`examples/` and `glyphs/` hold consumers. Runtime and documentation checks live
+in `tests/` and `tests_docs/`, respectively. App owns `examples/native_ui.py`.
 
 # Agent guidance: fontlab-remopy
 
@@ -47,7 +50,7 @@ FontLab, and don't close fonts from Python, because that has crashed the host.
 
 ## Rules
 
-- No AI libraries or agent prompts here; those belong to Aidus. Dependencies stay `mcp>=1.26,<3` and `anyio`.
+- No AI libraries or agent prompts here; those belong to Aidus. Dependencies stay `mcp>=1.26,<3` and `anyio>=4.12,<5`.
 - Must run on both MCP SDK lines. Version differences live only in `mcp/compat.py`. CLI `tools`/`call` output uses the MCP wire format (camelCase) on both.
 - `glyphs/fontlab_remote.py` stays standard-library only and runs on Glyphs' Python (README claims 3.8+; tested on 3.9 and 3.13). Every read there has a deadline.
 - A timeout leaves the outcome of a mutation unknown. Never retry automatically; never replay an operation after a decoding failure. Calls are serialized; after timeout/cancellation the context refuses new calls until reopened.
@@ -56,7 +59,7 @@ FontLab, and don't close fonts from Python, because that has crashed the host.
 
 ## Commands
 
-- Run `uv sync --extra test`. Tests, locked SDK 2.x: `./test.sh` (= `uv run --extra test python -m pytest "$@"`). Other lines: `uv run --extra test --with "mcp==1.30.0" python -m pytest -q` and `--with "mcp==1.26.0"`. Run all three before claiming SDK compatibility. Build: `uv build`.
+- Run `uv sync --extra test`. Tests with the locked SDK (MCP 2.4.1): `./test.sh` (= `uv run --extra test python -m pytest "$@"`). Also run `uv run --extra test --with "mcp==1.30.0" python -m pytest -q` and `uv run --extra test --with "mcp==1.26.0" python -m pytest -q`. Run all three before claiming SDK compatibility. Build: `uv build`.
 - Host-side environments: arm64 Python 3.11 (`cpython-3.11-macos-aarch64-none`; check `lipo -archs`). An x86_64 3.11 needs `cryptography<47` and cannot be loaded by arm64 FontLab.
 - Native runs only through `verification/issue-104/fl-native.sh`.
 

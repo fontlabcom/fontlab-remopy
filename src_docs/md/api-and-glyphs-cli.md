@@ -21,9 +21,10 @@ Use a Python session to run several commands against the same FontLab instance, 
 | `setup_mcp()`, `launch()`, `submit_script()`, `find_bridge()`      | Launch FontLab, enable MCP from outside, locate the bridge                                                                                                                              |
 | `call_tool()`, `run_python()`, `execute_script()`, `probe_tools()` | One-shot async functions for single calls                                                                                                                                               |
 
-Errors: `NativeExecutionError` (a tool or the remote Python failed; `.payload` has type,
-message, traceback and partial output), `ResultTransportError` (the result could not be
-recovered; the call may have run), `ValueError` (bad `timeout`, variable name or oversized
+Errors: `NativeExecutionError` (a tool or remote Python failed; `.payload` retains
+the tool error or the captured Python exception and partial output),
+`ResultTransportError` (the result could not be recovered; the call may have
+run), `ValueError` (bad `timeout`, variable name or oversized
 code), `FileNotFoundError` (no bridge executable), `RuntimeError` (used outside a context, or
 after a timeout until you open a fresh one), and `TimeoutError` (the call exceeded `timeout`;
 the outcome is unknown, so check FontLab before repeating).
@@ -118,20 +119,21 @@ from fontlab_remopy import setup_mcp
 asyncio.run(setup_mcp())
 ```
 
-The external `fontlab-cli` uses `ensure_ready()` automatically before its
-`tools`, `eval`, `run` and `call` operations.
+`fontlab-remopy tools` waits up to `--timeout` seconds for the catalogue.
+`execute` and `call` wait up to 5 seconds (less if `--timeout` is shorter),
+then get the full `--timeout` for execution (30 seconds by default).
+`execute` reads the UTF-8 file before contacting FontLab, then runs it with
+`__name__` set to `"__main__"` and `__file__` set to the resolved path.
+A catalogue timeout occurs before the requested operation is sent. Only
+read-only startup probes retry. These commands connect to a running or starting
+FontLab with MCP enabled. Use `fontlab-remopy setup` to launch FontLab and enable MCP.
 
-`fontlab-remopy tools`, `execute` and `call` wait for the catalogue while
-FontLab starts. `tools` waits up to `--timeout` seconds. `execute` and `call`
-wait up to 5 seconds (less if `--timeout` is shorter), then get the full
-`--timeout` for execution (30 seconds by default). Only read-only startup
-probes retry. These commands leave preferences alone. Use
-`fontlab-remopy setup` to launch FontLab and enable MCP explicitly.
-
-Discovery checks an explicit argument or FONTLAB_MCP_COMMAND, then the native
-bridge on PATH or the FontLab 9 bundle. The legacy AIDUS_FONTLAB_MCP_COMMAND
-variable remains accepted for migration. Paths containing spaces are preserved.
-An explicit missing executable never falls back to a different FontLab build.
+Pass `--bridge` and `--timeout` before the subcommand. Bridge discovery tries the
+explicit executable, `FONTLAB_MCP_COMMAND` and the legacy
+`AIDUS_FONTLAB_MCP_COMMAND` in that order. With no override, it checks PATH and
+the default FontLab installation. `ensure_ready(app=...)` prefers a bridge
+shipped with the selected application when `command` is omitted. Quote paths
+with spaces. A missing override fails without falling back.
 
 ```sh
 fontlab-remopy launch
@@ -139,7 +141,10 @@ fontlab-remopy --timeout 15 setup
 fontlab-remopy tools
 fontlab-remopy execute example.flpy
 fontlab-remopy call list_fonts
+fontlab-remopy call get_glyph_metrics --arguments '{"glyph_name":"A"}'
 ```
+
+`call` prints the MCP result as JSON. Check `isError` for tool failures.
 
 ## Remote-control FontLab from Glyphs
 

@@ -14,7 +14,7 @@ with `by_alias=True`, and v1's RootModel wrapper around JSON-RPC messages. Test 
 
 ```sh
 uv sync --extra test
-./test.sh                                                        # locked SDK (2.x)
+./test.sh                                                        # locked SDK (2.4.1)
 uv run --extra test --with "mcp==1.30.0" python -m pytest -q     # v1 line
 uv run --extra test --with "mcp==1.26.0" python -m pytest -q     # v1 floor
 uv build
@@ -41,6 +41,6 @@ Public `FontLab` and `AsyncFontLab` imports remain lazy. Remopy 2.0 removed the 
 
 ## Website checks
 
-Use a separate Python 3.13 environment and uv 0.13.7, install `src_docs/requirements.txt` with `--require-hashes`, then run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`. The build uses the source commit's timestamp once for deterministic output. Every main push builds the exact source SHA, publishes a normal docs-only child only when output changes, then verifies the immutable source/output lineage and independently rebuilds all output. Private Pages permissions and requests remain disabled.
+Use a separate Python 3.13 environment and uv 0.13.7, install `src_docs/requirements.txt` with `--require-hashes`, then run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`. The build uses the source commit's timestamp once for deterministic output. Every main push builds the exact source SHA, commits generated files only when output changes, then verifies the immutable source/output lineage and independently rebuilds all output. Private Pages permissions and requests remain disabled.
 
-Source, ordinary installed origins, all three SDK suites, native behavior, canonical adoption and publication are distinct gates. Issue 123 remains paused. The website does not establish a fresh SDK or native result.
+Test the SDK versions and the installed package in FontLab separately from the website build.

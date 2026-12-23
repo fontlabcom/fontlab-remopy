@@ -2,23 +2,19 @@
 this_file: WORK.md
 ---
 
-## 2026-11-24 — Publishing and open work
+## 2026-12-23 — Release 2.0.15 preparation
 
-Remopy publishes the tagged wheel and sdist through `release.yml`.
-PyPI's 2.0.13 wheel provenance names `fontlabcom/fontlab-remopy`, workflow
-`release.yml` and environment `pypi`. All four jobs in release run
-44429937102 passed. The workflow passed `actionlint`, and the three local
-build and release scripts passed `bash -n`.
+The CLI waits for FontLab's catalogue and reports underlying errors. Script
+execution checks the file first. The operation gets its full client timeout
+after the startup wait. Release notes and user guides reflect that behavior.
 
-Both PyPI 2.0.13 downloads matched their published SHA-256 digests. The
-CrossOver and Wine modules match this checkout in both distributions.
-The sdist also contains the current Instamix 1.0.18 installer byte-for-byte.
+The branch includes offline regressions in `tests/test_readiness.py` for delayed
+startup, missing files and timeout reporting. The prior record at `229fad8`
+reports 257 passes each on MCP 2.3.0, 1.30.0 and 1.26.0, with one existing
+deprecation warning per run. This pass checked CLI help on Python 3.11,
+example syntax and local documentation links. Runtime suites were not rerun.
 
-At `229fad8`, all 257 runtime tests passed on each of MCP 2.3.0, 1.30.0
-and 1.26.0. Each run reported the existing `mcp_bridge` deprecation warning.
-
-The docs requirements pin fly-january 0.2.1. Its published wheel differs from
-the recorded hashes for `fly.css` and `fly-tokens.css`. The licence record
-still names 0.1.1. The last strict build stopped at the asset check, and 12
-of 37 docs tests failed. The manifest decision and site checks remain in
-[TODO.md](TODO.md).
+The site lock and checked-in Fly licence record now agree on 0.4.0.
+Commit `d7deaa6` rebuilt the earlier site. The updated pages still need a strict
+build, generated-output comparison and browser review. Live FontLab, Windows,
+installer and publication checks remain in [TODO.md](TODO.md).
