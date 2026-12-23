@@ -54,19 +54,35 @@ def main(argv: list[str] | None = None) -> int:
             "launch",
             "submit",
         }:
-            detail += "Execution outcome is unknown; verify before repeating.\n"
+            detail = (
+                detail.rstrip()
+                + " Execution outcome is unknown; verify before repeating.\n"
+            )
         parser.exit(1, detail)
     print(json.dumps(result, indent=2))
     return 0
 
 
+class _CatalogueTimeout(RuntimeError):
+    """Startup expired before any operation was sent."""
+
+
 def _detail(error: BaseException) -> str:
     if isinstance(error, BaseExceptionGroup):
         message = "".join(_detail(child) for child in error.exceptions)
+    elif isinstance(error, _CatalogueTimeout):
+        message = f"{error}\n"
+    elif isinstance(error, TimeoutError) and not str(error):
+        message = "Timed out.\n"
     else:
         message = f"{type(error).__name__}: {error}\n"
-    if isinstance(error, TimeoutError) and error.__cause__ is not None:
-        message += _detail(error.__cause__)
+    cause = error.__cause__
+    if (
+        isinstance(error, TimeoutError)
+        and cause is not None
+        and not isinstance(cause, asyncio.CancelledError)
+    ):
+        message += _detail(cause)
     return message + "".join(note + "\n" for note in getattr(error, "__notes__", ()))
 
 
@@ -77,7 +93,7 @@ def _timed_out(error: BaseException) -> bool:
 
 
 async def _perform(args: argparse.Namespace) -> Any:
-    from .mcp import call_tool, execute_script
+    from .mcp import call_tool, run_python
     from .mcp.compat import wire
     from .setup import _wait_tools, setup_mcp
 
@@ -93,26 +109,36 @@ async def _perform(args: argparse.Namespace) -> Any:
 
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         raise ValueError("MCP timeout must be positive and finite")
-    deadline = time.monotonic() + args.timeout
+    if args.operation == "execute":
+        path = args.path.expanduser().resolve()
+        source = path.read_text(encoding="utf-8-sig")
+        namespace = {"__name__": "__main__", "__file__": str(path)}
+        code = f'exec(compile({source!r}, {str(path)!r}, "exec"), {namespace!r})'
+    startup = args.timeout if args.operation == "tools" else min(5, args.timeout)
     try:
-        tools = await _wait_tools(args.bridge, deadline)
+        tools = await _wait_tools(args.bridge, time.monotonic() + startup)
     except Exception as error:
         if _timed_out(error):
-            raise RuntimeError(
+            if (
+                isinstance(error, TimeoutError)
+                and isinstance(error.__cause__, TimeoutError)
+                and not str(error.__cause__)
+            ):
+                raise _CatalogueTimeout(
+                    "Timed out waiting for the FontLab catalogue."
+                ) from error
+            raise _CatalogueTimeout(
                 "Catalogue unavailable. " + _detail(error).rstrip()
             ) from error
         raise
     if args.operation == "tools":
         return [wire(tool) for tool in tools]
-    remaining = deadline - time.monotonic()
-    if remaining <= 0:
-        raise RuntimeError("Startup deadline expired before execution")
     match args.operation:
         case "execute":
-            return await execute_script(args.path, args.bridge, remaining)
+            return await run_python(code, args.bridge, args.timeout)
         case "call":
             return wire(
-                await call_tool(args.name, args.arguments, args.bridge, remaining)
+                await call_tool(args.name, args.arguments, args.bridge, args.timeout)
             )
     raise ValueError("Unknown operation")
 

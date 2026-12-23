@@ -283,8 +283,10 @@ Setup enables `mcp.enabled` and sets `generalHideWarningDialogs = True`. Failed/
 `enable_mcp()` updates only `mcp.enabled` when called inside FontLab.
 It does not call save() or clear application logs.
 
-`fontlab-remopy tools`, `execute` and `call` wait for the catalogue while
-FontLab starts. The `--timeout` budget includes this wait. Only read-only
+`fontlab-remopy tools` waits up to `--timeout` seconds for the catalogue.
+`execute` and `call` wait up to 5 seconds (less if `--timeout` is shorter),
+then get the full `--timeout` for execution (30 seconds by default).
+`execute` reads the script before contacting FontLab. Only read-only
 startup probes retry. These commands leave preferences alone. Use
 `fontlab-remopy setup` to launch FontLab and enable MCP explicitly.
 

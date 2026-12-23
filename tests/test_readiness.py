@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bounded startup, once-only setup and native Windows argument boundaries."""
 
+import asyncio
 import importlib
 import sys
 import time
@@ -228,22 +229,68 @@ def test_cli_when_grouped_errors_then_reports_leaves_and_notes(monkeypatch, caps
 @pytest.mark.parametrize(
     "argv", [["tools"], ["execute", "example.py"], ["call", "move"]]
 )
-def test_cli_when_host_starting_then_waits_before_single_operation(monkeypatch, argv):
+def test_cli_when_host_starting_then_waits_before_single_operation(
+    monkeypatch, tmp_path, argv
+):
     from fontlab_remopy import cli, mcp
 
+    monkeypatch.chdir(tmp_path)
+    script = tmp_path / "example.py"
+    script.write_text("print(__file__)", encoding="utf-8-sig")
     probe = AsyncMock(side_effect=[ExceptionGroup("SDK", [offline()]), []])
     monkeypatch.setattr(setup, "probe_tools", probe)
     execute = AsyncMock(return_value={})
     call = AsyncMock(return_value=Mock(model_dump=Mock(return_value={})))
-    monkeypatch.setattr(mcp, "execute_script", execute)
+    monkeypatch.setattr(mcp, "run_python", execute)
     monkeypatch.setattr(mcp, "call_tool", call)
-    assert cli.main(["--timeout", "2", *argv]) == 0
+    assert cli.main(["--timeout", "30", *argv]) == 0
     assert probe.await_count == 2
+    budget = 30 if argv[0] == "tools" else 5
+    assert 0 < probe.await_args_list[0].kwargs["timeout"] <= budget
     assert execute.await_count == int(argv[0] == "execute")
     assert call.await_count == int(argv[0] == "call")
     if argv[0] != "tools":
         operation = execute if argv[0] == "execute" else call
-        assert 0 < operation.await_args.args[-1] < 2
+        assert operation.await_args.args[-1] == 30
+    if argv[0] == "execute":
+        code = execute.await_args.args[0]
+        assert repr("print(__file__)") in code and repr(str(script.resolve())) in code
+
+
+def test_cli_when_script_missing_then_no_catalogue_probe(monkeypatch, tmp_path, capsys):
+    from fontlab_remopy import cli
+
+    probe = AsyncMock(side_effect=TimeoutError())
+    monkeypatch.setattr(setup, "_wait_tools", probe)
+    with pytest.raises(SystemExit):
+        cli.main(["execute", str(tmp_path / "missing.py")])
+    probe.assert_not_awaited()
+    assert "missing.py" in capsys.readouterr().err
+
+
+def test_cli_when_call_times_out_then_one_plain_warning(monkeypatch, capsys):
+    from fontlab_remopy import cli, mcp
+
+    error = TimeoutError()
+    error.__cause__ = asyncio.CancelledError()
+    monkeypatch.setattr(setup, "_wait_tools", AsyncMock(return_value=[]))
+    monkeypatch.setattr(mcp, "call_tool", AsyncMock(side_effect=error))
+    with pytest.raises(SystemExit):
+        cli.main(["call", "move"])
+    assert capsys.readouterr().err == (
+        "Timed out. Execution outcome is unknown; verify before repeating.\n"
+    )
+
+
+def test_cli_when_probe_times_out_then_one_catalogue_message(monkeypatch, capsys):
+    from fontlab_remopy import cli
+
+    error = TimeoutError()
+    error.__cause__ = asyncio.CancelledError()
+    monkeypatch.setattr(setup, "probe_tools", AsyncMock(side_effect=error))
+    with pytest.raises(SystemExit):
+        cli.main(["--timeout", "0.05", "tools"])
+    assert capsys.readouterr().err == "Timed out waiting for the FontLab catalogue.\n"
 
 
 def test_cli_when_startup_expires_then_reports_last_connection_error(
