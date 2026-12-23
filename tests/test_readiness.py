@@ -204,3 +204,70 @@ def test_bridge_discovery_when_windows_then_uses_installed_executable_sibling(
     bridge = str(tmp_path / "fontlab-mcp.exe")
     monkeypatch.setattr(discovery.os, "access", lambda path, _: path == bridge)
     assert discovery.find_bridge() == bridge
+
+
+def test_cli_when_grouped_errors_then_reports_leaves_and_notes(monkeypatch, capsys):
+    from fontlab_remopy import cli
+
+    failure = PermissionError("bridge denied")
+    failure.add_note("check permissions")
+    group = ExceptionGroup(
+        "SDK", [ExceptionGroup("nested", [failure]), TimeoutError("late")]
+    )
+    group.add_note("inspect receipt")
+    monkeypatch.setattr(cli, "_perform", AsyncMock(side_effect=group))
+    with pytest.raises(SystemExit) as caught:
+        cli.main(["setup"])
+    assert caught.value.code == 1
+    detail = capsys.readouterr().err
+    assert "PermissionError: bridge denied" in detail and "TimeoutError: late" in detail
+    assert "check permissions" in detail and "inspect receipt" in detail
+    assert "unknown" in detail
+
+
+@pytest.mark.parametrize(
+    "argv", [["tools"], ["execute", "example.py"], ["call", "move"]]
+)
+def test_cli_when_host_starting_then_waits_before_single_operation(monkeypatch, argv):
+    from fontlab_remopy import cli, mcp
+
+    probe = AsyncMock(side_effect=[ExceptionGroup("SDK", [offline()]), []])
+    monkeypatch.setattr(setup, "probe_tools", probe)
+    execute = AsyncMock(return_value={})
+    call = AsyncMock(return_value=Mock(model_dump=Mock(return_value={})))
+    monkeypatch.setattr(mcp, "execute_script", execute)
+    monkeypatch.setattr(mcp, "call_tool", call)
+    assert cli.main(["--timeout", "2", *argv]) == 0
+    assert probe.await_count == 2
+    assert execute.await_count == int(argv[0] == "execute")
+    assert call.await_count == int(argv[0] == "call")
+    if argv[0] != "tools":
+        operation = execute if argv[0] == "execute" else call
+        assert 0 < operation.await_args.args[-1] < 2
+
+
+def test_cli_when_startup_expires_then_reports_last_connection_error(
+    monkeypatch, capsys
+):
+    from fontlab_remopy import cli
+
+    probe = AsyncMock(side_effect=ExceptionGroup("SDK", [offline()]))
+    monkeypatch.setattr(setup, "probe_tools", probe)
+    with pytest.raises(SystemExit):
+        cli.main(["--timeout", "0.05", "call", "move"])
+    detail = capsys.readouterr().err
+    assert "unknown" not in detail
+    assert "startup deadline" in detail and "Cannot connect" in detail
+
+
+def test_platform_when_unsupported_then_names_both_native_providers(monkeypatch):
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(sys, "platform", "linux")
+            importlib.reload(platforms)
+            with pytest.raises(NotImplementedError, match="macOS and Windows"):
+                platforms.launch()
+            with pytest.raises(NotImplementedError, match="macOS and Windows"):
+                platforms.submit_script("example.py")
+    finally:
+        importlib.reload(platforms)

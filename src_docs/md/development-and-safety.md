@@ -4,6 +4,8 @@ this_file: src_docs/md/development-and-safety.md
 
 # Development and safety
 
+Check that your client works with both supported MCP SDK versions and learn how to handle a timeout without repeating a font edit.
+
 ## MCP SDK compatibility
 
 Remopy runs on both MCP SDK lines (`mcp>=1.26,<3`). `mcp/compat.py` holds the only

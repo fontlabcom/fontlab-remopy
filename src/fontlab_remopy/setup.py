@@ -70,17 +70,20 @@ def _unavailable(error: Exception) -> bool:
 
 
 async def _wait_tools(command: str | None, deadline: float) -> list[Tool]:
+    last_error = None
     while True:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            raise TimeoutError(
+            failure = TimeoutError(
                 "FontLab MCP did not become ready before the startup deadline"
             )
+            raise failure from last_error
         try:
             return await probe_tools(command, timeout=remaining)
         except Exception as error:
             if not _unavailable(error):
                 raise
+            last_error = error
             await asyncio.sleep(min(0.1, max(0, deadline - time.monotonic())))
 
 

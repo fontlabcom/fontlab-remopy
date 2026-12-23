@@ -18,7 +18,7 @@ else:
     def launch(app: str | Path = DEFAULT_APP, timeout: float = 10) -> None:
         """Report unsupported native application launch on this platform."""
         raise NotImplementedError(
-            f"FontLab application launch currently supports macOS (platform: {sys.platform})"
+            f"FontLab application launch currently supports macOS and Windows (platform: {sys.platform})"
         )
 
     def submit_script(
@@ -26,5 +26,5 @@ else:
     ) -> ScriptSubmission:
         """Report unsupported file-association submission on this platform."""
         raise NotImplementedError(
-            f"FontLab application launch currently supports macOS (platform: {sys.platform})"
+            f"FontLab application launch currently supports macOS and Windows (platform: {sys.platform})"
         )

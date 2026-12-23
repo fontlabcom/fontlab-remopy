@@ -2,37 +2,16 @@
 this_file: README.md
 ---
 
-## Install in FontLab
-
-To install into FontLab 9, open `install.vfpy` from a checkout in FontLab
-(double-click it or drop it onto FontLab), then restart FontLab. The file is a
-short stub that hands the work to
-[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix); if
-instamix is not installed yet, the stub installs it from PyPI first. Instamix
-installs the package into FontLab's own `site-packages` and records the install
-under the extension id `com.fontlab.remopy`.
-
-## Development status — 2026-11-05
-
-Canonical source inspected for this proposal: `33a03efbda44`. This is a dated source observation, not an installed or native acceptance claim.
-
-Reconcile caller migrations and Issue 207 distribution changes without removing genuine supported-host or SDK compatibility.
-
-Requalify installed launch/catalogue/nonce execution on the supported host and the App-owned native UI consumer; timeouts do not cancel host code.
-
-## Repository and development
-
-`src/fontlab_remopy/` contains clients, actions, discovery and MCP compatibility; `examples/`, `glyphs/` and `tests/` hold consumers and checks. App owns the relocated `examples/native_ui.py`.
-
-Run `uv sync --extra test`, `./test.sh`, `uv run --extra test --with "mcp==1.30.0" python -m pytest -q`, and `uv run --extra test --with "mcp==1.26.0" python -m pytest -q`. All three lines are required for the advertised SDK range.
-
-Keep runtime, ordinary installed artifacts, native workflows and published documentation as separate acceptance results. Track open checks in [TODO.md](TODO.md), the implementation route in [PLAN.md](PLAN.md), and dated evidence in [CHANGELOG.md](CHANGELOG.md).
-
 # FontLab Remopy
 
-`fontlab_remopy` controls FontLab remotely using native MCP and native macOS or
-Windows application launch/file submission. Python 3.11+ is required. Agent prompts, role selection
-and AI libraries belong to Aidus and are not dependencies here.
+Run scripts, inspect open fonts and call FontLab tools from an external Python
+program or the command line. Remopy uses the authenticated MCP bridge in
+FontLab 9.1 or later. Install it with `uv pip install fontlab-remopy` in a
+Python 3.11 or newer environment.
+
+## Control a running FontLab
+
+Enable external MCP clients in Preferences > Aidus before connecting.
 
 ```python
 from fontlab_remopy import FontLab
@@ -51,6 +30,43 @@ with FontLab() as fl:
 
     # With an open font containing A:
     print(metrics("A"))
+```
+
+## Screenshot a script's windows
+
+Save this as `capture.py` and run `python capture.py my_dialog.vfpy` with
+FontLab running and MCP enabled. Use a script that opens modeless windows
+and returns promptly. Each newly visible top-level window gets a PNG in
+a fresh temporary folder. The windows stay open.
+
+```python
+import os
+import sys
+from fontlab_remopy import FontLab
+
+with FontLab() as fl:
+    @fl.python
+    def capture(script: str) -> list[str]:
+        import runpy
+        import tempfile
+        from pathlib import Path
+        from PythonQt import QtGui
+
+        app = QtGui.QApplication
+        before = [w for w in app.topLevelWidgets() if w.visible]
+        runpy.run_path(script, run_name="__main__")
+        app.processEvents()
+        folder = Path(tempfile.mkdtemp())
+        files = []
+        for window in app.topLevelWidgets():
+            if window.visible and window not in before:
+                path = str(folder / f"window-{len(files) + 1}.png")
+                if not window.grab().save(path):
+                    raise OSError(path)
+                files.append(path)
+        return files
+
+    print(capture(os.path.realpath(sys.argv[1], strict=True)))
 ```
 
 ## Launch and MCP readiness
@@ -128,6 +144,32 @@ before starting a process. These routes have offline command-construction tests;
 actual Windows execution, Windows uv/Python bootstrap, installation and MCP
 bridge availability still require separate native qualification.
 
+## Install in FontLab
+
+For an optional in-app installation, open `install.vfpy` from a checkout in FontLab
+(double-click it or drop it onto FontLab), then restart FontLab. The file is a
+short stub that hands the work to
+[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix); if
+instamix is not installed yet, the stub installs it from PyPI first. Instamix
+installs the package into FontLab's own `site-packages` and records the install
+under the extension id `com.fontlab.remopy`.
+
+## Development status — 2026-11-05
+
+Canonical source inspected for this proposal: `33a03efbda44`. This is a dated source observation, not an installed or native acceptance claim.
+
+Reconcile caller migrations and Issue 207 distribution changes without removing genuine supported-host or SDK compatibility.
+
+Requalify installed launch/catalogue/nonce execution on the supported host and the App-owned native UI consumer; timeouts do not cancel host code.
+
+## Repository and development
+
+`src/fontlab_remopy/` contains clients, actions, discovery and MCP compatibility; `examples/`, `glyphs/` and `tests/` hold consumers and checks. App owns the relocated `examples/native_ui.py`.
+
+Run `uv sync --extra test`, `./test.sh`, `uv run --extra test --with "mcp==1.30.0" python -m pytest -q`, and `uv run --extra test --with "mcp==1.26.0" python -m pytest -q`. All three lines are required for the advertised SDK range.
+
+Keep runtime, ordinary installed artifacts, native workflows and published documentation as separate acceptance results. Track open checks in [TODO.md](TODO.md), the implementation route in [PLAN.md](PLAN.md), and dated evidence in [CHANGELOG.md](CHANGELOG.md).
+
 ## Documentation test environment
 
 Documentation checks use a separate Python 3.13 environment, matching
@@ -161,7 +203,7 @@ PythonQt environment; native checks use pythonqtside in FontLab.
 | `fl.fonts()`, `fl.output()`, named controls                        | Open fonts; recent captured output; the catalogue tools listed below                                                                                                                    |
 | `@fl.python`                                                       | Run a decorated function remotely with JSON arguments and result                                                                                                                        |
 | `enable_mcp()`                                                     | Inside FontLab: set `mcp.enabled` and notify the host (no `save()`)                                                                                                                     |
-| `ensure_ready(app=..., command=None, timeout=30)`                  | Synchronous native launch and bounded MCP readiness; one setup macro when unavailable                                                                                                   |
+| `ensure_ready(app=..., command=None, timeout=30)`                  | Synchronous native launch and bounded MCP readiness; one setup macro before probing                                                                                                     |
 | `setup_mcp()`, `launch()`, `submit_script()`, `find_bridge()`      | Launch FontLab, enable MCP from outside, locate the bridge                                                                                                                              |
 | `call_tool()`, `run_python()`, `execute_script()`, `probe_tools()` | One-shot async functions for single calls                                                                                                                                               |
 
@@ -232,15 +274,19 @@ automatically retried.
 
 `launch()` requests application launch. `submit_script()` uses file association
 and returns execution_verified=False: submission alone cannot prove execution.
-The library's launch/file-association implementation currently supports macOS;
+Native launch and file submission support macOS and Windows.
 MCP can use an explicitly configured executable on other supported SDK platforms.
 
 `setup_mcp()` submits one unique .vfpy macro, verifies a nonce-matched native
 completion marker, then authenticates the bridge and discovers the tool catalogue.
-Only the extended mcp.enabled preference is set, using load() and a host
-notification. Failed/timeout setup retains local macro/status files for inspection.
-`enable_mcp()` performs the same preference update when called inside FontLab.
+Setup enables `mcp.enabled` and sets `generalHideWarningDialogs = True`. Failed/timeout setup retains local macro/status files for inspection.
+`enable_mcp()` updates only `mcp.enabled` when called inside FontLab.
 It does not call save() or clear application logs.
+
+`fontlab-remopy tools`, `execute` and `call` wait for the catalogue while
+FontLab starts. The `--timeout` budget includes this wait. Only read-only
+startup probes retry. These commands leave preferences alone. Use
+`fontlab-remopy setup` to launch FontLab and enable MCP explicitly.
 
 Discovery checks an explicit argument or FONTLAB_MCP_COMMAND, then the native
 bridge on PATH or the FontLab 9 bundle. The legacy AIDUS_FONTLAB_MCP_COMMAND
@@ -299,7 +345,7 @@ Public imports such as `from fontlab_remopy import FontLab` are unchanged and
 remain lazy. `client.py` provides the sync/async clients, `actions.py` their named
 controls and `python()` decorator, `remote.py` function transport, `results.py`
 execution envelopes, and import-light `host.py` the in-FontLab helper. `setup.py`
-uses the `platforms` layer; application launch/submission lives in `platforms/macos/`.
+uses the `platforms` layer; native launch and submission live in `platforms/macos/` and `platforms/windows.py`.
 Unsupported launch/submission errors name the platform; explicit bridge discovery
 remains available for MCP use outside macOS.
 

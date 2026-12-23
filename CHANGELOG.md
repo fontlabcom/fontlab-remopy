@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- The CLI waits for FontLab’s tool catalogue and reports underlying errors. The README shows how to capture a script’s windows.
+
 - The site now uses fly-january 0.4.0 or later (remote theme assets) and keeps MaterialX assets local.
 
 - The documentation theme now requires fly-january 0.3.0 or later.

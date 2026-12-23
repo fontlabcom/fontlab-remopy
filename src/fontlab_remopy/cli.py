@@ -5,7 +5,9 @@
 import argparse
 import asyncio
 import json
+import math
 import subprocess
+import time
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         result = asyncio.run(_perform(args))
     except Exception as error:  # noqa: BLE001 - CLI boundary reports any SDK or remote failure with exit status 1
-        detail = f"{type(error).__name__}: {error}\n"
+        detail = _detail(error)
         if _timed_out(error) and args.operation in {
             "setup",
             "execute",
@@ -53,11 +55,19 @@ def main(argv: list[str] | None = None) -> int:
             "submit",
         }:
             detail += "Execution outcome is unknown; verify before repeating.\n"
-        for note in getattr(error, "__notes__", []):
-            detail += note + "\n"
         parser.exit(1, detail)
     print(json.dumps(result, indent=2))
     return 0
+
+
+def _detail(error: BaseException) -> str:
+    if isinstance(error, BaseExceptionGroup):
+        message = "".join(_detail(child) for child in error.exceptions)
+    else:
+        message = f"{type(error).__name__}: {error}\n"
+    if isinstance(error, TimeoutError) and error.__cause__ is not None:
+        message += _detail(error.__cause__)
+    return message + "".join(note + "\n" for note in getattr(error, "__notes__", ()))
 
 
 def _timed_out(error: BaseException) -> bool:
@@ -67,9 +77,9 @@ def _timed_out(error: BaseException) -> bool:
 
 
 async def _perform(args: argparse.Namespace) -> Any:
-    from .mcp import call_tool, execute_script, probe_tools
+    from .mcp import call_tool, execute_script
     from .mcp.compat import wire
-    from .setup import setup_mcp
+    from .setup import _wait_tools, setup_mcp
 
     match args.operation:
         case "launch" | "submit":
@@ -80,13 +90,29 @@ async def _perform(args: argparse.Namespace) -> Any:
                 "execution_verified": result.execution_verified,
                 "tools": len(result.tools),
             }
-        case "tools":
-            return [wire(tool) for tool in await probe_tools(args.bridge, args.timeout)]
+
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        raise ValueError("MCP timeout must be positive and finite")
+    deadline = time.monotonic() + args.timeout
+    try:
+        tools = await _wait_tools(args.bridge, deadline)
+    except Exception as error:
+        if _timed_out(error):
+            raise RuntimeError(
+                "Catalogue unavailable. " + _detail(error).rstrip()
+            ) from error
+        raise
+    if args.operation == "tools":
+        return [wire(tool) for tool in tools]
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise RuntimeError("Startup deadline expired before execution")
+    match args.operation:
         case "execute":
-            return await execute_script(args.path, args.bridge, args.timeout)
+            return await execute_script(args.path, args.bridge, remaining)
         case "call":
             return wire(
-                await call_tool(args.name, args.arguments, args.bridge, args.timeout)
+                await call_tool(args.name, args.arguments, args.bridge, remaining)
             )
     raise ValueError("Unknown operation")
 

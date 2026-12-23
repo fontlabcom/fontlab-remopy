@@ -4,6 +4,8 @@ this_file: src_docs/md/api-and-glyphs-cli.md
 
 # API, sessions and command line
 
+Use a Python session to run several commands against the same FontLab instance, or use `fontlab-remopy` for a single operation.
+
 | Name                                                               | What it does                                                                                                                                                                            |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `FontLab(command=None, timeout=30)`                                | Synchronous client; use as `with FontLab() as fl:`. `command` is the bridge executable, `timeout` seconds per call                                                                      |
@@ -15,7 +17,7 @@ this_file: src_docs/md/api-and-glyphs-cli.md
 | `fl.fonts()`, `fl.output()`, named controls                        | Open fonts; recent captured output; the catalogue tools listed below                                                                                                                    |
 | `@fl.python`                                                       | Run a decorated function remotely with JSON arguments and result                                                                                                                        |
 | `enable_mcp()`                                                     | Inside FontLab: set `mcp.enabled` and notify the host (no `save()`)                                                                                                                     |
-| `ensure_ready(app=..., command=None, timeout=30)`                  | Synchronous native launch and bounded MCP readiness; one setup macro when unavailable                                                                                                   |
+| `ensure_ready(app=..., command=None, timeout=30)`                  | Synchronous native launch and bounded MCP readiness; one setup macro before probing                                                                                                     |
 | `setup_mcp()`, `launch()`, `submit_script()`, `find_bridge()`      | Launch FontLab, enable MCP from outside, locate the bridge                                                                                                                              |
 | `call_tool()`, `run_python()`, `execute_script()`, `probe_tools()` | One-shot async functions for single calls                                                                                                                                               |
 
@@ -87,7 +89,7 @@ automatically retried.
 `launch()` requests native macOS or Windows application launch.
 `submit_script()` requests a file open and returns execution_verified=False:
 submission alone cannot prove execution. Windows callers can select the full
-FontLab executable path with `app`; MCP uses the matching bridge executable.
+FontLab executable path with `app`. Select the matching bridge separately with `command`.
 
 `ensure_ready(app=..., command=None, timeout=30)` waits for the authenticated
 catalogue before returning. One finite startup deadline covers file submission,
@@ -118,6 +120,11 @@ asyncio.run(setup_mcp())
 
 The external `fontlab-cli` uses `ensure_ready()` automatically before its
 `tools`, `eval`, `run` and `call` operations.
+
+`fontlab-remopy tools`, `execute` and `call` wait for the catalogue while
+FontLab starts. The `--timeout` budget includes this wait. Only read-only
+startup probes retry. These commands leave preferences alone. Use
+`fontlab-remopy setup` to launch FontLab and enable MCP explicitly.
 
 Discovery checks an explicit argument or FONTLAB_MCP_COMMAND, then the native
 bridge on PATH or the FontLab 9 bundle. The legacy AIDUS_FONTLAB_MCP_COMMAND

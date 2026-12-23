@@ -28,8 +28,6 @@ Requalify installed launch/catalogue/nonce execution on the supported host and t
 
 `src/fontlab_remopy/` contains clients, actions, discovery and MCP compatibility; `examples/`, `glyphs/` and `tests/` hold consumers and checks. App owns the relocated `examples/native_ui.py`.
 
-Run `uv sync --extra test`, `./test.sh`, `uv run --extra test --with "mcp==1.30.0" python -m pytest -q`, and `uv run --extra test --with "mcp==1.26.0" python -m pytest -q`. All three lines are required for the advertised SDK range.
-
 # Agent guidance: fontlab-remopy
 
 ## Live font testing in FontLab (owner instruction, 2026-11-10)
@@ -58,7 +56,7 @@ FontLab, and don't close fonts from Python, because that has crashed the host.
 
 ## Commands
 
-- Tests, locked SDK 2.x: `./test.sh` (= `uv run --extra test python -m pytest "$@"`). Other lines: `uv run --extra test --with "mcp==1.30.0" python -m pytest -q` and `--with "mcp==1.26.0"`. Run all three before claiming SDK compatibility. Build: `uv build`.
+- Run `uv sync --extra test`. Tests, locked SDK 2.x: `./test.sh` (= `uv run --extra test python -m pytest "$@"`). Other lines: `uv run --extra test --with "mcp==1.30.0" python -m pytest -q` and `--with "mcp==1.26.0"`. Run all three before claiming SDK compatibility. Build: `uv build`.
 - Host-side environments: arm64 Python 3.11 (`cpython-3.11-macos-aarch64-none`; check `lipo -archs`). An x86_64 3.11 needs `cryptography<47` and cannot be loaded by arm64 FontLab.
 - Native runs only through `verification/issue-104/fl-native.sh`.
 
@@ -66,7 +64,7 @@ FontLab, and don't close fonts from Python, because that has crashed the host.
 
 - `run_python` has a fixed 5 s deadline, 32768-byte code and 65536-byte output bounds. A client timeout does not stop host execution: a runaway loop pins FontLab's main thread. Anything that can reach user or corpus code needs its own in-FontLab deadline; clients leave via `os._exit` when the host is busy.
 - Code started on the event loop (`QTimer.singleShot`, deferred exec) outlives the call that scheduled it.
-- Never call `PyThreadState_SetAsyncExc(thread_id, NULL)`: it permanently sets the eval-breaker and hangs the next traced call (FontLab 9.0.9783).
+- Never call `PyThreadState_SetAsyncExc(thread_id, NULL)`: it permanently sets the eval-breaker and hangs the next traced call.
 - Never `close_font` while FontLab shows that package's "Save Changes?" dialog. Close owned copies with `close_font(font_id=..., save=False)` in `finally`.
 - After a crash FontLab shows a Crash Report dialog and MCP stays down until it is dismissed; after a kill with open documents it blocks on "Restore Autosaved Fonts". Neither is visible to System Events while the screen is locked. Remove only agent-owned autosave files, never the owner's.
 - Do not mutate even owned in-memory packages in the user's live FontLab (queued notifications crash it, e.g. on Preferences Apply). Native mutation needs a document-free dedicated session, then a restart.
@@ -116,17 +114,6 @@ Source/generated review, actual Actions, owner installation and native acceptanc
 remain separate. Do not change runtime dependencies, startup or recovery pins for
 a site build.
 
-## Integration rounds
-
-After each round of important changes, integrate it into `main` and upstream:
-fetch `origin/main`, build the change on top of it in an isolated branch or
-worktree, and resolve conflicts by keeping both our work and teammates' work.
-Never discard upstream commits, and never force-push. Run the repository's
-checks on the merged result, then push to `origin main`. Record the change in
-CHANGELOG.md, move verified-solved TODO.md items into CHANGELOG.md, update
-PLAN.md, and continue with the next TODO.md item until the list is clear.
-`install.vfpy` is shared: keep it byte-identical in every installer repository.
-
 ## Verified integration rounds — 2026-11-10
 
 After each important independently reviewed round, recheck actual upstream
@@ -152,6 +139,8 @@ not authorize FontLab installation or native operations, resume Issue 123, or
 lift private Pages holds. Native upstream fixes use reviewed PRs to the
 cause-appropriate Proteus, FontGate or pyfontgate repository.
 
+`install.vfpy` is shared: keep it byte-identical in every installer repository.
+
 ## Isolated successors
 
 Overrides generic bootstrap/MCP.
@@ -167,4 +156,4 @@ For graph work in an isolated successor, use the qualified installed CLI or back
 - Documents: CHANGELOG holds verified completed work; TODO only open or to-verify items; PLAN the major remaining changes; WORK.md the current round only (older WORK bytes are archived on the owner's workspace data volume, not public).
 - Native defects: issues at github.com/fontlab/fl; fixes as pull requests to fontlab/Proteus, fontlab/FontGate or fontlab/pyfontgate. Never commit to the local C++ snapshot.
 - Older "work directly" or "no delegation" lines in this guide are superseded by this section (Issue 250).
-- Live font editing (owner, 2026-11-10; workspace D44): test, verify and edit the font open in FontLab 9, and do not stop because the owner might be working in it. Open a VFJ from `~/Desktop` first (those files are for agents), then add glyphs, kerning pairs, elements, contours, masters or whatever the test needs, and save them freely. This supersedes, for live testing, every older line here that forbids mutating owner fonts or documents or requires owned fixtures only. FontLab preferences, Output folders and global update queues stay untouched. Keep the serialized host lock (`fl-native.sh`, one native run at a time; `--mutating` now allows open fonts); do not quit or restart FontLab and do not close fonts from Python, which has crashed the host.
+- For live font editing, follow **Live font testing in FontLab** above (workspace D44). This supersedes older restrictions on owner fonts and owned fixtures. Leave preferences, Output folders and global update queues untouched.
