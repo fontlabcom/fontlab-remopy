@@ -151,8 +151,8 @@ bridge availability still require separate native qualification.
 For an optional in-app installation, open `install.vfpy` from a checkout in FontLab
 (double-click it or drop it onto FontLab), then restart FontLab. The file is a
 short stub that hands the work to
-[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix). If a
-compatible Instamix is missing, the stub checks for a local wheel before using
+[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix) 1.0.21
+or later. If a compatible Instamix is missing, the stub checks for a local wheel before using
 PyPI. Instamix installs the package into FontLab's own `site-packages` and
 records the install under the extension id `com.fontlab.remopy`.
 
@@ -410,8 +410,8 @@ Maintained site source is `src_docs/md`, configured by `src_docs/mkdocs.yml`;
 `python -m unittest discover -s tests_docs -v` with that environment on PATH.
 Every main push builds exact source X, optionally makes a normal docs-only child
 Y, and independently verifies immutable lineage, source identity, source epoch
-and complete tracked/untracked generated parity. No private Pages permission,
-configuration, deployment or automatic publication request is enabled.
+and complete tracked/untracked generated parity. The site is public.
+[Remopy documentation](https://code.fontlab.com/fontlab-remopy/)
 Source/generated review, actual Actions, owner installation and native acceptance
 remain separate. Do not change runtime dependencies, startup or recovery pins for
 a site build.

@@ -111,8 +111,8 @@ supply the FontLab menu and footer. Use a separate Python 3.13 docs environment,
 `python -m unittest discover -s tests_docs -v` with that environment on PATH.
 Every main push builds exact source X, optionally makes a normal docs-only child
 Y, and independently verifies immutable lineage, source identity, source epoch
-and complete tracked/untracked generated parity. No private Pages permission,
-configuration, deployment or automatic publication request is enabled.
+and complete tracked/untracked generated parity. Verify the published site
+separately. [Remopy documentation](https://code.fontlab.com/fontlab-remopy/)
 Source/generated review, actual Actions, owner installation and native acceptance
 remain separate. Do not change runtime dependencies, startup or recovery pins for
 a site build.
@@ -137,9 +137,9 @@ CHANGELOG, retaining every unrelated entry and placing new progress first. Keep
 TODO flat and unchecked, update PLAN to remaining work, and continue the next
 authorized task. Unverified native, SDK, UI, history, artifact, adoption and
 publication checks stay open. The workspace root remains non-Git. Preserve
-excluded repositories, recovery, licences and private data; this workflow does
-not authorize FontLab installation or native operations, resume Issue 123, or
-lift private Pages holds. Native upstream fixes use reviewed PRs to the
+excluded repositories, recovery, licences and private data. FontLab
+installation and native operations require separate authorization. Issue 123
+remains paused. Native upstream fixes use reviewed PRs to the
 cause-appropriate Proteus, FontGate or pyfontgate repository.
 
 `install.vfpy` is shared: keep it byte-identical in every installer repository.

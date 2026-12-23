@@ -41,6 +41,6 @@ Public `FontLab` and `AsyncFontLab` imports remain lazy. Remopy 2.0 removed the 
 
 ## Website checks
 
-Use a separate Python 3.13 environment and uv 0.13.7, install `src_docs/requirements.txt` with `--require-hashes`, then run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`. The build uses the source commit's timestamp once for deterministic output. Every main push builds the exact source SHA, commits generated files only when output changes, then verifies the immutable source/output lineage and independently rebuilds all output. Private Pages permissions and requests remain disabled.
+Use a separate Python 3.13 environment and uv 0.13.7, install `src_docs/requirements.txt` with `--require-hashes`, then run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`. The build uses the source commit's timestamp once for deterministic output. Every main push builds the exact source SHA, commits generated files only when output changes, then verifies the immutable source/output lineage and independently rebuilds all output. Verify the published site separately. [Remopy documentation](https://code.fontlab.com/fontlab-remopy/)
 
 Test the SDK versions and the installed package in FontLab separately from the website build.

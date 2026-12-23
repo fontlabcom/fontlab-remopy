@@ -16,5 +16,9 @@ example syntax and local documentation links. Runtime suites were not rerun.
 
 The site lock and checked-in Fly licence record now agree on 0.4.0.
 Commit `d7deaa6` rebuilt the earlier site. The updated pages still need a strict
-build, generated-output comparison and browser review. Live FontLab, Windows,
-installer and publication checks remain in [TODO.md](TODO.md).
+build, generated-output comparison and browser review. Live FontLab, Windows
+and installer checks remain in [TODO.md](TODO.md).
+
+Release 2.0.15 uses GitHub Trusted Publishing for PyPI through
+`.github/workflows/release.yml`. The workflow run, GitHub release assets and
+PyPI distributions still need verification.

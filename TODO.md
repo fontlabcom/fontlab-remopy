@@ -11,7 +11,8 @@ this_file: TODO.md
 - [ ] Verify launch and script execution in CrossOver and Wine with a receipt from each. Never repeat an uncertain submission.
 - [ ] Verify the Fly wheel and remote stylesheet and licence records. Resolve the live manifest decision with the owner.
 - [ ] Run the strict site build and docs tests. Compare generated files byte for byte and get an independent browser review.
-- [ ] Verify the docs workflow for changed pages and code-only changes. Check hosted light mode when Pages is approved.
+- [ ] Verify the docs workflow for changed pages and code-only changes. Check light mode on the [published site](https://code.fontlab.com/fontlab-remopy/).
+- [ ] Verify the 2.0.15 release workflow run, GitHub release assets and PyPI distributions.
 - [ ] Check the failed 149-file raw-mode archive comparison against the external recovery record.
 - [ ] After verified integration, inventory obsolete branches and files. Preserve unique work before removing anything.
 - [ ] For 3.0, audit callers, remove `fontlab_remopy.mcp_bridge`, test the missing import and update migration notes and python-docs.

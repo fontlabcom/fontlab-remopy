@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## 2.0.15 — 2026-12-23
 
+- The installer now updates Instamix to 1.0.21 or later, which never deletes the user's own links or folders.
+
 ### CLI
 
 - The CLI guide describes `--timeout` as the README and the code do: `execute` and `call` get the full time after the wait for FontLab.

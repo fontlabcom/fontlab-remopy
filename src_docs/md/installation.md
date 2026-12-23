@@ -6,7 +6,7 @@ this_file: src_docs/md/installation.md
 
 Install Remopy in Python 3.11 or newer to control FontLab 9.1 or later from the command line or Python. On Apple silicon, FontLab uses arm64 Python 3.11. An x86_64 interpreter cannot be loaded into that host. External clients and the website build use separate environments.
 
-From an authorized source checkout, install into an external Python environment:
+From a checkout of the [public repository](https://github.com/fontlabcom/fontlab-remopy), install into an external Python environment:
 
 ```sh
 uv venv --python 3.11

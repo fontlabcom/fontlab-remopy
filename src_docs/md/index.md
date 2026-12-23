@@ -10,4 +10,4 @@ Start with [installation](installation.md), then the complete [API, CLI and Glyp
 
 A client timeout leaves the execution outcome unknown. It does not cancel FontLab code, and timed-out mutations must never be retried automatically. Ordinary source tests, installed artifacts and native host acceptance are separate results.
 
-The website is built from maintained Markdown without importing the product, starting clients or servers, or contacting FontLab. Its configured site URL is a future repository identity; private Pages publication remains owner-held.
+The website is built from maintained Markdown without importing the product, starting clients or servers, or contacting FontLab. [Public Remopy documentation](https://code.fontlab.com/fontlab-remopy/)
