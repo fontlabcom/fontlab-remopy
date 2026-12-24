@@ -2,6 +2,17 @@
 this_file: CHANGELOG.md
 ---
 
+## 2.0.17 — 2026-12-24
+
+- Rewrote the agent guide and cleaned TODO and PLAN to the open work.
+- Noted that the 9.1.9813 bridge crash (fl#8657) was not seen in several hundred runs on 9.2.9835; the cold-start check is still open.
+- Confirmed that the 2.0.15 release is on GitHub and PyPI and that the SHA-256 digests of the two distributions match. Removed that open task.
+- The documentation workflow passed for 2.0.15, so the strict build, test and parity task is closed; the browser review stays open.
+
+## 2.0.16 — 2026-12-23
+
+- Rebuilt the generated site.
+
 ## 2.0.15 — 2026-12-23
 
 - The installer now updates Instamix to 1.0.21 or later, which never deletes the user's own links or folders.

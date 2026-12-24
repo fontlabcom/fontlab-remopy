@@ -158,9 +158,9 @@ records the install under the extension id `com.fontlab.remopy`.
 
 ## Development status
 
-Offline tests cover delayed catalogue readiness, startup and execution
-timeouts, and reporting of underlying bridge errors. Live FontLab and Windows
-verification remain open.
+Offline tests cover delayed catalogue readiness, startup and execution timeouts,
+and reporting of underlying bridge errors. Remopy ran several hundred scripts in
+FontLab 9.2.9835 on macOS. A cold start with MCP off and Windows are not verified.
 
 ## Repository and development
 
@@ -168,7 +168,7 @@ verification remain open.
 
 Run `uv sync --extra test`, `./test.sh`, `uv run --extra test --with "mcp==1.30.0" python -m pytest -q`, and `uv run --extra test --with "mcp==1.26.0" python -m pytest -q`. All three lines are required for the advertised SDK range.
 
-Keep runtime, ordinary installed artifacts, native workflows and published documentation as separate acceptance results. Track open checks in [TODO.md](TODO.md), the implementation route in [PLAN.md](PLAN.md), and dated evidence in [CHANGELOG.md](CHANGELOG.md).
+Track open checks in [TODO.md](TODO.md), the implementation route in [PLAN.md](PLAN.md), and dated evidence in [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation test environment
 
