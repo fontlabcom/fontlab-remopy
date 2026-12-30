@@ -29,6 +29,7 @@ EXPORTS = {
 }
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_public_exports_when_remapped_then_same_names_and_objects():
     import fontlab_remopy
 

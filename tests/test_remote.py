@@ -12,6 +12,7 @@ import pytest
 from fontlab_remopy import enable_mcp, execute_script, launch, mcp, submit_script
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_missing_app_and_script_fail_before_submission(tmp_path):
     with pytest.raises(FileNotFoundError):
         launch(tmp_path / "missing.app")
@@ -19,6 +20,7 @@ def test_missing_app_and_script_fail_before_submission(tmp_path):
         submit_script(tmp_path / "missing.flpy")
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="needs macOS")
 def test_submission_with_spaces_is_honestly_unverified(tmp_path, monkeypatch):
     from fontlab_remopy.platforms import macos
 
